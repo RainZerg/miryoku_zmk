@@ -22,7 +22,6 @@
 |---|---|
 | `uicpal` | основная: `ldo` + `flash-winbond` |
 | `test-dcdc` | `dcdc` + `flash-winbond` — поведение стоковой XIAO, **греется** |
-| `test-anyflash` | `ldo` + `flash-any` |
 | `test-rcclk` | основная + `lfclk-rc.conf` |
 | `debug-usblog` | основная + snippet `zmk-usb-logging` |
 
