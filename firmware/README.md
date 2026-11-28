@@ -33,3 +33,13 @@
 
 > Правки для UICPAL больше не лежат в `config/xiao_ble.overlay`: их добавляет только этот workflow.
 > Прошивки из старых workflow miryoku (`Build Inputs` и др.) на UICPAL будут **греться**.
+
+## Замер уровня сигнала (RSSI)
+
+[`tools/ble-rssi.ps1`](tools/ble-rssi.ps1) показывает RSSI клавиатуры так, как его видит Bluetooth-адаптер ПК.
+Клавиатура должна рекламировать себя: переключите её на свободный BT-профиль (слой Media), потом верните обратно.
+
+```
+powershell -ExecutionPolicy Bypass -File firmware\tools\ble-rssi.ps1            # ищет "Ergonaut"
+powershell -ExecutionPolicy Bypass -File firmware\tools\ble-rssi.ps1 -List      # все видимые устройства
+```
