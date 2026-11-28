@@ -148,10 +148,11 @@ jobs:
           case " $OVERLAYS " in
             *" flash-winbond "*) grep -qE '_P_jedec_id .*(239|0xef)' "$dt"                                    || { echo "::error::JEDEC ID flash не заменён на Winbond"; exit 1; } ;;
           esac
-          if grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"; then echo "REG0 DC/DC: включён"; else echo "REG0 DC/DC: выключен"; fi
+          # REG0 = regulator@40000580; статус узла виден по макросу ..._STATUS_<okay|disabled>
+          grep -oE 'regulator_40000580_STATUS_[a-z]+' "$dt" | sort -u || true
           case " $OVERLAYS " in
-            *" reg0-ldo "*) ! grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"                               || { echo "::error::REG0 всё ещё включён"; exit 1; } ;;
-            *) grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"                  || { echo "::error::Не найден REG0 в devicetree - проверка REG0 некорректна"; exit 1; } ;;
+            *" reg0-ldo "*) grep -q 'regulator_40000580_STATUS_disabled' "$dt"                               || { echo "::error::REG0 не выключен"; exit 1; } ;;
+            *) grep -q 'regulator_40000580_STATUS_okay' "$dt"                  || { echo "::error::Не найден REG0 okay в devicetree - проверка REG0 некорректна"; exit 1; } ;;
           esac
           echo "::endgroup::"
 
