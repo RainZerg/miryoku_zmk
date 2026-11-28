@@ -49,19 +49,16 @@ jobs:
         side: [left, right]
         variant:
           # kind: main - основная прошивка; test - экспериментальные сборки
-          - { name: uicpal,        kind: main, overlays: 'ldo flash-winbond',  confs: '',         snippets: '' }
+          - { name: uicpal,        kind: main, overlays: 'ldo flash-winbond no-battery',  confs: 'no-battery',         snippets: '' }
           - { name: test-dcdc,     kind: test, overlays: 'dcdc flash-winbond', confs: '',         snippets: '' }
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
-          - { name: test-vddh,     kind: test, overlays: 'ldo flash-winbond battery-vddh', confs: 'battery-fast', snippets: '' }
-          - { name: debug-vddh,    kind: test, overlays: 'ldo flash-winbond battery-vddh', confs: 'battery-fast', snippets: 'zmk-usb-logging' }
-          - { name: debug-vbathog, kind: test, overlays: 'ldo flash-winbond vbat-hog', confs: 'battery-fast', snippets: 'zmk-usb-logging' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
             side: ''
-            variant: { name: uicpal, kind: main, overlays: 'ldo flash-winbond', confs: '', snippets: '' }
+            variant: { name: uicpal, kind: main, overlays: 'ldo flash-winbond no-battery', confs: 'no-battery', snippets: '' }
 
     steps:
       - name: checkout
@@ -158,7 +155,7 @@ jobs:
             *) grep -q 'regulator_40000580_STATUS_okay' "$dt"                  || { echo "::error::Не найден REG0 okay в devicetree - проверка REG0 некорректна"; exit 1; } ;;
           esac
           case " $OVERLAYS " in
-            *" battery-vddh "*) grep -q 'compatible_zmk_battery_nrf_vddh\|zmk_battery_nrf_vddh' "$dt"                                   || { echo "::error::Узел zmk,battery-nrf-vddh не найден"; exit 1; } ;;
+            *" no-battery "*) ! grep -q '^CONFIG_ZMK_BATTERY_REPORTING=y' build/zephyr/.config                                 || { echo "::error::Индикатор заряда не отключился"; exit 1; } ;;
           esac
           echo "::endgroup::"
 

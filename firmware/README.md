@@ -20,14 +20,11 @@
 
 | Вариант | Что внутри |
 |---|---|
-| `uicpal` | основная: `ldo` + `flash-winbond` |
+| `uicpal` | основная: `ldo` + `flash-winbond` + `no-battery` (индикатор заряда отключён) |
 | `test-dcdc` | `dcdc` + `flash-winbond` — поведение стоковой XIAO, **греется** |
 | `test-rcclk` | основная + `lfclk-rc.conf` |
 | `test-expconn` | основная + `exp-conn.conf` (1M PHY), шить в обе половины |
 | `test-reg0ldo` | основная + `reg0-ldo` (REG0 без DC/DC), шить в обе половины |
-| `test-vddh` | основная + `battery-vddh` (заряд через VDDH) + `battery-fast` |
-| `debug-vddh` | `test-vddh` + логи по USB |
-| `debug-vbathog` | `debug-usblog` + `vbat-hog` (P0.14 всегда 0) |
 | `debug-usblog` | основная + snippet `zmk-usb-logging` |
 
 Фрагменты лежат в [`fragments/`](fragments). Чтобы добавить вариант, создайте фрагмент
