@@ -57,8 +57,8 @@ jobs:
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
           - { name: test-batcal,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center',              snippets: '' }
-          - { name: test-rgbled,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center',              snippets: '', shields: 'rgbled_adapter' }
-          - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center battery-fast', snippets: 'zmk-usb-logging' }
+          - { name: test-rgbled,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal rgbled-uicpal', confs: 'battery-center', snippets: '', shields: 'rgbled_adapter' }
+          - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal rgbled-uicpal', confs: 'battery-center battery-fast', snippets: 'zmk-usb-logging', shields: 'rgbled_adapter' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
