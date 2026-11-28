@@ -54,8 +54,8 @@ jobs:
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
-          - { name: test-batcal,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: '',             snippets: '' }
-          - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-fast', snippets: 'zmk-usb-logging' }
+          - { name: test-batcal,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center',              snippets: '' }
+          - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center battery-fast', snippets: 'zmk-usb-logging' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
@@ -159,6 +159,9 @@ jobs:
           case " $OVERLAYS " in
             *" no-battery "*) ! grep -q '^CONFIG_ZMK_BATTERY_REPORTING=y' build/zephyr/.config                                 || { echo "::error::Индикатор заряда не отключился"; exit 1; } ;;
           esac
+          if [[ " $CONFS " == *" battery-center "* && "$SIDE" == left ]]; then
+            grep -q '^CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY=y' build/zephyr/.config               || { echo "::error::Заряд правой половины не пробрасывается (BATTERY_LEVEL_PROXY)"; exit 1; }
+          fi
           case " $OVERLAYS " in
             *" battery-cal "*) grep -qE '_P_output_ohms 263500$' "$dt"                                            || { echo "::error::Калибровка делителя батареи не применилась"; exit 1; } ;;
           esac

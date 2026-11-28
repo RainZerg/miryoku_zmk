@@ -25,7 +25,7 @@
 | `test-rcclk` | основная + `lfclk-rc.conf` |
 | `test-expconn` | основная + `exp-conn.conf` (1M PHY), шить в обе половины |
 | `test-reg0ldo` | основная + `reg0-ldo` (REG0 без DC/DC), шить в обе половины |
-| `test-batcal` | основная + индикатор заряда: `vbat-hog` (P0.14 всегда 0) + `battery-cal` (делитель 0.174) |
+| `test-batcal` | основная + индикатор заряда: `vbat-hog` (P0.14 всегда 0) + `battery-cal` (делитель 0.174) + `battery-center` (заряд обеих половин для zmk-battery-center) |
 | `debug-batcal` | `test-batcal` + логи по USB и замер каждые 10 с |
 | `debug-usblog` | основная + snippet `zmk-usb-logging` |
 
