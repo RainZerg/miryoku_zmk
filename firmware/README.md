@@ -24,6 +24,7 @@
 | `test-dcdc` | `dcdc` + `flash-winbond` — поведение стоковой XIAO, **греется** |
 | `test-rcclk` | основная + `lfclk-rc.conf` |
 | `test-expconn` | основная + `exp-conn.conf` (1M PHY), шить в обе половины |
+| `test-reg0ldo` | основная + `reg0-ldo` (REG0 без DC/DC), шить в обе половины |
 | `debug-usblog` | основная + snippet `zmk-usb-logging` |
 
 Фрагменты лежат в [`fragments/`](fragments). Чтобы добавить вариант, создайте фрагмент

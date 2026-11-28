@@ -53,6 +53,7 @@ jobs:
           - { name: test-dcdc,     kind: test, overlays: 'dcdc flash-winbond', confs: '',         snippets: '' }
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
+          - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: '',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
@@ -146,6 +147,11 @@ jobs:
           esac
           case " $OVERLAYS " in
             *" flash-winbond "*) grep -qE '_P_jedec_id .*(239|0xef)' "$dt"                                    || { echo "::error::JEDEC ID flash не заменён на Winbond"; exit 1; } ;;
+          esac
+          if grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"; then echo "REG0 DC/DC: включён"; else echo "REG0 DC/DC: выключен"; fi
+          case " $OVERLAYS " in
+            *" reg0-ldo "*) ! grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"                               || { echo "::error::REG0 всё ещё включён"; exit 1; } ;;
+            *) grep -q 'DT_N_INST_0_nordic_nrf52x_regulator_hv ' "$dt"                  || { echo "::error::Не найден REG0 в devicetree - проверка REG0 некорректна"; exit 1; } ;;
           esac
           echo "::endgroup::"
 
