@@ -54,6 +54,8 @@ jobs:
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
+          - { name: test-batcal,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: '',             snippets: '' }
+          - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-fast', snippets: 'zmk-usb-logging' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
@@ -156,6 +158,9 @@ jobs:
           esac
           case " $OVERLAYS " in
             *" no-battery "*) ! grep -q '^CONFIG_ZMK_BATTERY_REPORTING=y' build/zephyr/.config                                 || { echo "::error::Индикатор заряда не отключился"; exit 1; } ;;
+          esac
+          case " $OVERLAYS " in
+            *" battery-cal "*) grep -qE '_P_output_ohms 263500$' "$dt"                                            || { echo "::error::Калибровка делителя батареи не применилась"; exit 1; } ;;
           esac
           echo "::endgroup::"
 
