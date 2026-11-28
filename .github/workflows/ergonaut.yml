@@ -54,6 +54,7 @@ jobs:
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
+          - { name: debug-vbathog, kind: test, overlays: 'ldo flash-winbond vbat-hog', confs: 'battery-fast', snippets: 'zmk-usb-logging' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
