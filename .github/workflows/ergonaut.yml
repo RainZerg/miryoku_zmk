@@ -31,6 +31,8 @@ env:
   ZMK_REF: ${{ inputs.zmk_ref || 'main' }}
   ERGONAUT_REPO: https://github.com/ergonautkb/ergonautkb-zmk-module.git
   ERGONAUT_REF: main
+  RGBLED_REPO: https://github.com/caksoylar/zmk-rgbled-widget.git
+  RGBLED_REF: main
 
 defaults:
   run:
@@ -55,6 +57,7 @@ jobs:
           - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: test-reg0ldo,  kind: test, overlays: 'ldo reg0-ldo flash-winbond', confs: '', snippets: '' }
           - { name: test-batcal,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center',              snippets: '' }
+          - { name: test-rgbled,   kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center',              snippets: '', shields: 'rgbled_adapter' }
           - { name: debug-batcal,  kind: test, overlays: 'ldo flash-winbond vbat-hog battery-cal', confs: 'battery-center battery-fast', snippets: 'zmk-usb-logging' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: 'battery-fast',         snippets: 'zmk-usb-logging' }
         include:
@@ -74,8 +77,10 @@ jobs:
           set -eu
           git clone -q --depth 1 -b "$ZMK_REF" "$ZMK_REPO" zmk
           git clone -q --depth 1 -b "$ERGONAUT_REF" "$ERGONAUT_REPO" ergonaut
+          git clone -q --depth 1 -b "$RGBLED_REF" "$RGBLED_REPO" rgbled
           echo "zmk_sha=$(git -C zmk rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "ergonaut_sha=$(git -C ergonaut rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "rgbled_sha=$(git -C rgbled rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: cache
         uses: actions/cache@v4
@@ -103,6 +108,7 @@ jobs:
           OVERLAYS: ${{ matrix.variant.overlays }}
           CONFS: ${{ matrix.variant.confs }}
           SNIPPETS: ${{ matrix.variant.snippets }}
+          SHIELDS: ${{ matrix.variant.shields }}
         run: |
           set -euo pipefail
           W="$GITHUB_WORKSPACE"
@@ -123,13 +129,19 @@ jobs:
           ovl=""; for f in $OVERLAYS; do ovl="$ovl${ovl:+;}$FRAG/$f.overlay"; done
           conf=""; for f in $CONFS; do conf="$conf${conf:+;}$FRAG/$f.conf"; done
           snip=""; for s in $SNIPPETS; do snip="$snip -S $s"; done
+          # дополнительные шилды (rgbled_adapter) и модули, которые им нужны
+          mods="$W/ergonaut"
+          if [ "$KEYBOARD" != settings_reset ] && [ -n "${SHIELDS:-}" ]; then
+            shield="$shield $SHIELDS"
+            case " $SHIELDS " in *" rgbled_adapter "*) mods="$mods;$W/rgbled" ;; esac
+          fi
 
           cd "$W/zmk/app"
           # shellcheck disable=SC2086
           west build -p -d build -b "$BOARD" $snip -- \
             -DSHIELD="$shield" \
             -DZMK_CONFIG="$W/miryoku_zmk/config" \
-            -DZMK_EXTRA_MODULES="$W/ergonaut" \
+            -DZMK_EXTRA_MODULES="$mods" \
             ${ovl:+-DEXTRA_DTC_OVERLAY_FILE="$ovl"} \
             ${conf:+-DEXTRA_CONF_FILE="$conf"} 2>&1 | tee build.log
           test -f build/zephyr/zmk.uf2
@@ -162,6 +174,9 @@ jobs:
           if [[ " $CONFS " == *" battery-center "* && "$SIDE" == left ]]; then
             grep -q '^CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY=y' build/zephyr/.config               || { echo "::error::Заряд правой половины не пробрасывается (BATTERY_LEVEL_PROXY)"; exit 1; }
           fi
+          case " ${SHIELDS:-} " in
+            *" rgbled_adapter "*) grep -q '^CONFIG_RGBLED_WIDGET=y' build/zephyr/.config                          || { echo "::error::rgbled-widget не включился"; exit 1; } ;;
+          esac
           case " $OVERLAYS " in
             *" battery-cal "*) grep -qE '_P_output_ohms 263500$' "$dt"                                            || { echo "::error::Калибровка делителя батареи не применилась"; exit 1; } ;;
           esac
@@ -184,6 +199,7 @@ jobs:
           mkdir -p info
           echo "zmk=${{ steps.fetch.outputs.zmk_sha }}" > info/build-info.txt
           echo "ergonaut=${{ steps.fetch.outputs.ergonaut_sha }}" >> info/build-info.txt
+          echo "rgbled-widget=${{ steps.fetch.outputs.rgbled_sha }}" >> info/build-info.txt
 
       - name: upload build info
         if: matrix.keyboard == 'settings_reset'
