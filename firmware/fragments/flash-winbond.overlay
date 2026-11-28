@@ -1,0 +1,7 @@
+/*
+ * На UICPAL стоит QSPI flash Winbond W25Q16 (JEDEC ID ef 40 15) вместо Puya P25Q16H.
+ * С правильным ID драйвер инициализирует flash и переводит её в deep power-down.
+ */
+&p25q16h {
+    jedec-id = [ef 40 15];
+};

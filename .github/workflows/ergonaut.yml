@@ -1,0 +1,224 @@
+# Сборка Miryoku для Ergonaut One / One S на UICPAL MINI nRF52840 (клон XIAO BLE).
+#
+#  - push в любую ветку / PR  -> сборка, файлы в артефакте "firmware-<sha>" у запуска
+#  - push в master            -> плюс обновляется пре-релиз "latest"
+#  - push тега v*             -> плюс постоянный релиз с этим тегом
+#
+# Варианты прошивок описаны в matrix.variant ниже, фрагменты лежат в firmware/fragments.
+# Подробности: firmware/README.md
+
+name: Ergonaut firmware
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths-ignore: ['**.md', '**.org']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      zmk_ref:
+        description: 'Ветка/тег ZMK'
+        default: 'main'
+
+concurrency:
+  group: ergonaut-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BOARD: xiao_ble//zmk
+  ZMK_REPO: https://github.com/zmkfirmware/zmk.git
+  ZMK_REF: ${{ inputs.zmk_ref || 'main' }}
+  ERGONAUT_REPO: https://github.com/ergonautkb/ergonautkb-zmk-module.git
+  ERGONAUT_REF: main
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: ${{ matrix.keyboard }} ${{ matrix.side }} [${{ matrix.variant.name }}]
+    runs-on: ubuntu-latest
+    container:
+      image: zmkfirmware/zmk-build-arm:stable
+    strategy:
+      fail-fast: false
+      matrix:
+        keyboard: [ergonaut_one, ergonaut_one_s]
+        side: [left, right]
+        variant:
+          # kind: main - основная прошивка; test - экспериментальные сборки
+          - { name: uicpal,        kind: main, overlays: 'ldo flash-winbond',  confs: '',         snippets: '' }
+          - { name: test-dcdc,     kind: test, overlays: 'dcdc flash-winbond', confs: '',         snippets: '' }
+          - { name: test-anyflash, kind: test, overlays: 'ldo flash-any',      confs: '',         snippets: '' }
+          - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
+          - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: '',         snippets: 'zmk-usb-logging' }
+        include:
+          - keyboard: settings_reset
+            side: ''
+            variant: { name: uicpal, kind: main, overlays: 'ldo flash-winbond', confs: '', snippets: '' }
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+        with:
+          path: miryoku_zmk
+
+      - name: fetch zmk and ergonaut module
+        id: fetch
+        run: |
+          set -eu
+          git clone -q --depth 1 -b "$ZMK_REF" "$ZMK_REPO" zmk
+          git clone -q --depth 1 -b "$ERGONAUT_REF" "$ERGONAUT_REPO" ergonaut
+          echo "zmk_sha=$(git -C zmk rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "ergonaut_sha=$(git -C ergonaut rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: cache
+        uses: actions/cache@v4
+        continue-on-error: true
+        timeout-minutes: 2
+        with:
+          path: |
+            zmk/modules/
+            zmk/zephyr/
+          key: zephyr-${{ runner.os }}-${{ hashFiles('zmk/app/west.yml') }}
+
+      - name: west update
+        working-directory: zmk
+        run: |
+          west init -l app
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+
+      - name: build
+        id: build
+        env:
+          KEYBOARD: ${{ matrix.keyboard }}
+          SIDE: ${{ matrix.side }}
+          VARIANT: ${{ matrix.variant.name }}
+          OVERLAYS: ${{ matrix.variant.overlays }}
+          CONFS: ${{ matrix.variant.confs }}
+          SNIPPETS: ${{ matrix.variant.snippets }}
+        run: |
+          set -euo pipefail
+          W="$GITHUB_WORKSPACE"
+          FRAG="$W/miryoku_zmk/firmware/fragments"
+
+          if [ "$KEYBOARD" = settings_reset ]; then
+            shield=settings_reset
+            out="settings_reset-$VARIANT"
+          else
+            shield="${KEYBOARD}_${SIDE}"
+            out="$KEYBOARD-$SIDE-$VARIANT"
+            # то же, что делает miryoku main.yml: имя клавиатуры для custom_config.h
+            cfg="$W/miryoku_zmk/miryoku/custom_config.h"
+            { echo "#define MIRYOKU_KEYBOARD_$(echo "$KEYBOARD" | tr 'a-z' 'A-Z')"; cat "$cfg"; } > "$cfg.tmp"
+            mv "$cfg.tmp" "$cfg"
+          fi
+
+          ovl=""; for f in $OVERLAYS; do ovl="$ovl${ovl:+;}$FRAG/$f.overlay"; done
+          conf=""; for f in $CONFS; do conf="$conf${conf:+;}$FRAG/$f.conf"; done
+          snip=""; for s in $SNIPPETS; do snip="$snip -S $s"; done
+
+          cd "$W/zmk/app"
+          # shellcheck disable=SC2086
+          west build -p -d build -b "$BOARD" $snip -- \
+            -DSHIELD="$shield" \
+            -DZMK_CONFIG="$W/miryoku_zmk/config" \
+            -DZMK_EXTRA_MODULES="$W/ergonaut" \
+            ${ovl:+-DEXTRA_DTC_OVERLAY_FILE="$ovl"} \
+            ${conf:+-DEXTRA_CONF_FILE="$conf"} 2>&1 | tee build.log
+          test -f build/zephyr/zmk.uf2
+
+          echo "::group::checks"
+          if [ "$KEYBOARD" != settings_reset ]; then
+            grep -q "Using keymap file: .*/miryoku_zmk/config/$KEYBOARD.keymap" build.log \
+              || { echo "::error::Сборка взяла не miryoku keymap"; exit 1; }
+          fi
+          dt=$(find build/zephyr/include/generated -name devicetree_generated.h | head -n 1)
+          grep -E '_P_regulator_initial_mode |_P_jedec_id ' "$dt" || true
+          case " $OVERLAYS " in
+            *" ldo "*)  grep -qE '_P_regulator_initial_mode 0$' "$dt" && ! grep -qE '_P_regulator_initial_mode 1$' "$dt" \
+                          || { echo "::error::REG1 не в режиме LDO"; exit 1; } ;;
+            *" dcdc "*) grep -qE '_P_regulator_initial_mode 1$' "$dt" \
+                          || { echo "::error::REG1 не в режиме DCDC"; exit 1; } ;;
+          esac
+          case " $OVERLAYS " in
+            *" flash-any "*) ! grep -q '_P_jedec_id ' "$dt" \
+                               || { echo "::error::jedec-id не удалён"; exit 1; } ;;
+          esac
+          echo "::endgroup::"
+
+          mkdir -p "$W/out"
+          cp build/zephyr/zmk.uf2 "$W/out/$out.uf2"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+
+      - name: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: fw-${{ steps.build.outputs.out }}
+          path: out/*.uf2
+          if-no-files-found: error
+
+      - name: build info
+        if: matrix.keyboard == 'settings_reset'
+        run: |
+          mkdir -p info
+          echo "zmk=${{ steps.fetch.outputs.zmk_sha }}" > info/build-info.txt
+          echo "ergonaut=${{ steps.fetch.outputs.ergonaut_sha }}" >> info/build-info.txt
+
+      - name: upload build info
+        if: matrix.keyboard == 'settings_reset'
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-info
+          path: info/build-info.txt
+
+  package:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: download
+        uses: actions/download-artifact@v4
+        with:
+          path: raw
+          merge-multiple: true
+
+      - name: arrange
+        id: arrange
+        run: bash firmware/package.sh raw dist
+
+      - name: upload bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ steps.arrange.outputs.short_sha }}
+          path: dist/
+
+      - name: release
+        if: >-
+          steps.arrange.outputs.main_complete == 'true' &&
+          github.event_name == 'push' &&
+          (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          cd release
+          assets="$(ls *.uf2) $(ls *.zip)"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh release create "$GITHUB_REF_NAME" --verify-tag \
+              --title "$GITHUB_REF_NAME" --notes-file ../notes.md $assets
+          else
+            gh release delete latest --yes --cleanup-tag || true
+            gh release create latest --prerelease --target "$GITHUB_SHA" \
+              --title "Свежая сборка master @ ${{ steps.arrange.outputs.short_sha }}" \
+              --notes-file ../notes.md $assets
+          fi

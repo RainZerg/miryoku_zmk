@@ -1,0 +1,36 @@
+# Прошивки Ergonaut One / One S для UICPAL MINI nRF52840
+
+Собирает workflow [`.github/workflows/ergonaut.yml`](../.github/workflows/ergonaut.yml).
+
+## Где брать прошивки
+
+- **Последняя сборка master**: релиз [`latest`](../../releases/tag/latest), обновляется при каждом push в `master`.
+- **Стабильные версии**: релизы с тегами `v*`. Чтобы выпустить версию:
+  ```
+  git tag v1.0
+  git push origin v1.0
+  ```
+- **Сборки из других веток / PR**: артефакт `firmware-<sha>` на странице запуска в Actions.
+
+В описании релиза есть таблица, какой файл на какую половину.
+Имена файлов: `<клавиатура>-<половина>-<вариант>.uf2`, например `ergonaut_one_s-left-uicpal.uf2`.
+Левая половина — главная, к ней подключается ПК.
+
+## Варианты
+
+| Вариант | Что внутри |
+|---|---|
+| `uicpal` | основная: `ldo` + `flash-winbond` |
+| `test-dcdc` | `dcdc` + `flash-winbond` — поведение стоковой XIAO, **греется** |
+| `test-anyflash` | `ldo` + `flash-any` |
+| `test-rcclk` | основная + `lfclk-rc.conf` |
+| `debug-usblog` | основная + snippet `zmk-usb-logging` |
+
+Фрагменты лежат в [`fragments/`](fragments). Чтобы добавить вариант, создайте фрагмент
+(`.overlay` для devicetree или `.conf` для Kconfig) и добавьте строку в `matrix.variant`
+в workflow. Описание для релиза добавляется в `describe()` в [`package.sh`](package.sh).
+
+Раскладка Miryoku настраивается как обычно, в [`miryoku/custom_config.h`](../miryoku/custom_config.h).
+
+> Правки для UICPAL больше не лежат в `config/xiao_ble.overlay`: их добавляет только этот workflow.
+> Прошивки из старых workflow miryoku (`Build Inputs` и др.) на UICPAL будут **греться**.
