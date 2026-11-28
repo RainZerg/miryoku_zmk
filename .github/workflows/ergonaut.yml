@@ -52,6 +52,7 @@ jobs:
           - { name: uicpal,        kind: main, overlays: 'ldo flash-winbond',  confs: '',         snippets: '' }
           - { name: test-dcdc,     kind: test, overlays: 'dcdc flash-winbond', confs: '',         snippets: '' }
           - { name: test-rcclk,    kind: test, overlays: 'ldo flash-winbond',  confs: 'lfclk-rc', snippets: '' }
+          - { name: test-expconn,  kind: test, overlays: 'ldo flash-winbond',  confs: 'exp-conn', snippets: '' }
           - { name: debug-usblog,  kind: test, overlays: 'ldo flash-winbond',  confs: '',         snippets: 'zmk-usb-logging' }
         include:
           - keyboard: settings_reset
