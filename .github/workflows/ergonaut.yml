@@ -178,7 +178,7 @@ jobs:
             *" rgbled_adapter "*) grep -q '^CONFIG_RGBLED_WIDGET=y' build/zephyr/.config                          || { echo "::error::rgbled-widget не включился"; exit 1; } ;;
           esac
           case " $OVERLAYS " in
-            *" battery-cal "*) grep -qE '_P_output_ohms 263500$' "$dt"                                            || { echo "::error::Калибровка делителя батареи не применилась"; exit 1; } ;;
+            *" battery-cal "*) grep -qE '_P_output_ohms 257500$' "$dt"                                            || { echo "::error::Калибровка делителя батареи не применилась"; exit 1; } ;;
           esac
           echo "::endgroup::"
 

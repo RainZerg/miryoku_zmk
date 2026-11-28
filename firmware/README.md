@@ -25,7 +25,7 @@
 | `test-rcclk` | основная + `lfclk-rc.conf` |
 | `test-expconn` | основная + `exp-conn.conf` (1M PHY), шить в обе половины |
 | `test-reg0ldo` | основная + `reg0-ldo` (REG0 без DC/DC), шить в обе половины |
-| `test-batcal` | основная + индикатор заряда: `vbat-hog` (P0.14 всегда 0) + `battery-cal` (делитель 0.174) + `battery-center` (заряд обеих половин для zmk-battery-center) |
+| `test-batcal` | основная + индикатор заряда: `vbat-hog` (P0.14 всегда 0) + `battery-cal` (делитель 0.171) + `battery-center` (заряд обеих половин для zmk-battery-center) |
 | `test-rgbled` | `test-batcal` + шилд `rgbled_adapter` из [zmk-rgbled-widget](https://github.com/caksoylar/zmk-rgbled-widget): индикация заряда и связи RGB-светодиодом, `rgbled-uicpal` переставляет каналы под разводку клона |
 | `debug-batcal` | `test-rgbled` + логи по USB и замер каждые 10 с |
 | `debug-usblog` | основная + snippet `zmk-usb-logging` |
