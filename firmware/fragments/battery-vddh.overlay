@@ -1,0 +1,31 @@
+/*
+ * Измерение батареи через вход VDDH чипа (внутренний канал SAADC VDDHDIV5), как на nice!nano.
+ * На UICPAL / Super nRF52840 батарея без USB идёт через транзистор Q3 прямо на VDDH,
+ * поэтому внешний делитель на P0.31 не нужен. Делитель на этих платах показывает
+ * заниженное и плавающее напряжение (0% при полной батарее).
+ * С USB на VDDH ~4.7 В (USB через диод) - показывает 100%, это нормально.
+ */
+/ {
+    chosen {
+        zmk,battery = &vbatt_vddh;
+    };
+
+    vbatt_vddh: vbatt-vddh {
+        compatible = "zmk,battery-nrf-vddh";
+    };
+};
+
+&vbatt {
+    status = "disabled";
+};
+
+/* Делитель не используется, но P0.14 держим в 0: тогда на P0.31 не попадает
+ * полное напряжение батареи через 1 МОм. Ток через делитель ~2.8 мкА. */
+&gpio0 {
+    vbat_enable: vbat-enable {
+        gpio-hog;
+        gpios = <14 GPIO_ACTIVE_HIGH>;
+        output-low;
+        line-name = "VBAT divider (unused)";
+    };
+};
