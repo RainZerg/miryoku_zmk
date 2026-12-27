@@ -1,0 +1,8 @@
+/* Measured on the right Super. The shared UICPAL mapping displayed R,B,G. */
+/ {
+    aliases {
+        led-red = &led1;
+        led-green = &led0;
+        led-blue = &led2;
+    };
+};

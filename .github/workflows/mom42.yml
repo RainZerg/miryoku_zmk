@@ -61,16 +61,23 @@ jobs:
           mkdir -p "$w/reset"
           cp build-reset/zephyr/zmk.uf2 "$w/reset/settings_reset.uf2"
           python3 "$c/prepare.py" "$w/zmk/app" "$w/rgbled"
+          python3 -m pip install --target "$w/ble-test" --only-binary=:all: unicorn==2.1.4 pyelftools==0.32
           for side in left right; do
-            conf="$f/battery-center.conf"
-            if [[ $side == left ]]; then conf+=";$c/central.conf"; fi
+            conf="$f/battery-center.conf;$c/bluetooth.conf"
+            overlays="$hw;$f/rgbled-uicpal.overlay"
+            if [[ $side == left ]]; then
+              conf+=";$c/central.conf"
+            else
+              overlays+=";$c/super-right.overlay"
+            fi
             west build -p -d "build-$side" -b xiao_ble//zmk -- \
               -DSHIELD="ergonaut_one_$side rgbled_adapter" \
               -DZMK_CONFIG="$c" -DZMK_EXTRA_MODULES="$w/ergonaut;$w/rgbled" \
-              -DEXTRA_DTC_OVERLAY_FILE="$hw;$f/rgbled-uicpal.overlay" \
+              -DEXTRA_DTC_OVERLAY_FILE="$overlays" \
               -DEXTRA_CONF_FILE="$conf"
             d="build-$side/zephyr"
             python3 "$c/verify.py" "$d" "$side"
+            PYTHONPATH="$w/ble-test" python3 "$c/test_ble.py" "$d/zmk.elf"
             cp "$d/zmk.uf2" "$w/Mom42-$side.uf2"
           done
           cd "$w"

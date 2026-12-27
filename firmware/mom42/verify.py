@@ -26,7 +26,10 @@ def check(directory, side):
     for flag in ('ZMK_SPLIT_BLE', 'ZMK_BATTERY_REPORTING', 'RGBLED_WIDGET',
                  'ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52'):
         assert f'CONFIG_{flag}=y' in config, flag
-    for fragment in ('led-red = &led1', 'led-green = &led2', 'led-blue = &led0'):
+    assert {'CONFIG_MBEDTLS_INIT=y', 'CONFIG_MBEDTLS_ENABLE_HEAP=y',
+            'CONFIG_MBEDTLS_HEAP_SIZE=8192', 'CONFIG_BT_SMP_SC_PAIR_ONLY=y'} <= config
+    green, blue = (0, 2) if side == 'right' else (2, 0)
+    for fragment in ('led-red = &led1', f'led-green = &led{green}', f'led-blue = &led{blue}'):
         assert fragment in dt.lower(), fragment
     assert ('CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y' in config) == (side == 'left')
     if side == 'left':
