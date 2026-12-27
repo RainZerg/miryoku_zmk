@@ -16,6 +16,6 @@
 #define M_CTRL 14
 #define M_SHIFT 15
 #define M_WINDOWS 16
-#define M_TABS 17
+/* 17 reserved for the retired tab switcher. */
 #define M_PROFILE 18
 #define M_CLEAR 23

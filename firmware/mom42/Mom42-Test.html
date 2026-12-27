@@ -1,0 +1,711 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Mom42 v2 · Проверка Ergonaut One</title>
+<style>:root{--bg:#f3f5fa;--ink:#1b2541;--muted:#65718b;--line:#dfe4ef;--pale:#eff0ff;--acc:#5153d9;--green:#09775c;--ok:#e1f8ee;--red:#b53332;--radius:18px}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",Arial,sans-serif;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0;background:transparent;line-height:1.22;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;padding:10px 13px;border-radius:10px;transition:background .12s,box-shadow .12s}
+button:hover{background:#e9edf7}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #979aff;outline-offset:2px}
+svg.i{width:19px;height:19px;flex-shrink:0;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.wrap{width:min(1350px,95%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,nav,.actions,.tasktop,#tasktools,#crumb,.seg,.mode,#layerBar,#layers,.legend,#footer,#bottom,.stat,.group,.options,.between,.actions2{display:flex;align-items:center}
+.top,.mode,#layerBar,#footer,#bottom,.stat,.between,.tasktop{justify-content:space-between}
+.top{height:80px;gap:26px}
+.brand{gap:12px;line-height:1.08;font-size:22px;font-weight:750;letter-spacing:-.6px;min-width:215px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:13px;letter-spacing:0;margin-top:4px}
+nav{gap:7px;margin-right:auto;height:100%}
+nav button{font-size:15px;height:100%;border-radius:0;border-bottom:3px solid transparent;color:var(--muted);padding:3px 17px 0}
+nav button.on{border-color:var(--acc);color:var(--acc)}
+nav button:hover{background:#f8f9ff}
+.actions{gap:10px}
+#help,#restart{color:var(--muted);padding:9px}
+#help svg{width:22px;height:22px}
+#report,.linebtn,#choose{border:1px solid var(--line);background:#fff}
+#report:hover,.linebtn:hover,#choose:hover{border-color:#b7bde2;background:#fafaff}
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;margin:25px auto}
+.panel,.side{background:white;border:1px solid #e1e5ef;box-shadow:0 4px 14px #1b245006;border-radius:var(--radius)}
+.side{padding:20px 12px 10px}
+#progress{margin:1px 8px 14px;padding:0 0 19px;border-bottom:1px solid var(--line)}
+.stat{gap:13px;justify-content:flex-start}
+.ring{width:65px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--acc) var(--deg),#ebedfa 0);flex-shrink:0}
+.ring b{background:white;display:grid;place-items:center;border-radius:50%;width:82%;aspect-ratio:1;font-size:17px}
+.stat strong{font-size:17px}
+.muted,.small,.group .num,#bottom,#memory{color:var(--muted)}
+.small,.group .num,#bottom,#memory{font-size:13px}
+.stat .small{margin-top:4px}
+.group{width:100%;padding:12px 10px;gap:11px;justify-content:flex-start;margin:3px 0;text-align:left;color:#495674;font-size:14px;font-weight:550;min-height:47px}
+.group.active{color:#4345ca;background:var(--pale);font-weight:650}
+.group .num{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.group.active .num{color:inherit}
+.group .num.alert{color:var(--red)}
+.group .num.done{color:var(--green)}
+.sideButton{width:100%;margin:10px 0 0;border-top:1px solid var(--line);border-radius:0;padding:15px 0 8px;color:var(--acc)}
+.mode{margin:24px 5px 0;font-weight:600;gap:8px;flex-wrap:wrap;font-size:14px}
+.seg{background:#e5e9f3;border-radius:10px;padding:4px;gap:2px}
+.seg button{padding:7px 10px;font-size:13px;border-radius:7px;color:var(--muted)}
+.seg button.on{color:#303c5a;background:#fff;box-shadow:0 1px 3px #20396f1f}
+#memory{margin:10px 6px}
+.panel{padding:23px 30px 0;overflow:hidden}
+.tasktop{gap:5px}
+#crumb{gap:10px;color:var(--acc);font-size:13px;font-weight:650;letter-spacing:.25px}
+#crumb span:first-child{text-transform:uppercase;letter-spacing:1.25px;font-size:12px}
+#crumb b{font-size:13px;color:var(--muted);font-weight:500;border-left:1px solid var(--line);padding-left:10px}
+#tasktools{gap:7px}
+#choose{font-size:13px;padding:8px 11px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2.35vw,35px);line-height:1.14;letter-spacing:-.9px;margin:10px 0}
+h2{font-size:23px;letter-spacing:-.4px}
+#desc{color:#45526d;max-width:830px;font-size:16px;line-height:1.5}
+#sample{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:17px;margin-bottom:14px}
+#sample:empty,#manual:empty,#hint:empty,#stream:empty{display:none}
+.token{font:600 18px/1 "Segoe UI",Arial,sans-serif;min-width:42px;height:40px;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:0 12px;background:#f8f9fc;color:#66718a}
+.token.current{background:var(--pale);border-color:#7779e8;box-shadow:0 0 0 2px #e6e6ff;color:#383abc}
+.token.past{background:var(--ok);color:var(--green);border-color:#b9e9d3}
+#sample .arrow{color:#a5abc1;display:flex}
+#sample .arrow svg{width:15px}
+#sample.long{gap:3px}
+#sample.long .token{font:600 20px/1 Consolas,monospace;min-width:26px;padding:0 4px;height:34px;border-radius:6px}
+#entry{display:flex;align-items:center;padding:0 14px;gap:10px;border:1px solid #cdd4e4;background:white;border-radius:12px;transition:box-shadow .14s}
+#entry:focus-within{border-color:#7779e8;box-shadow:0 0 0 3px #5253d913}
+#entry.error{border-color:#d66c66;box-shadow:0 0 0 3px #ec6e6614}
+#entry.won{border-color:#92d9bd;background:#f0fcf6;box-shadow:none}
+#live{display:flex;align-items:center;color:var(--acc)}
+#live svg{width:23px;height:23px}
+#capture{border:none;outline:none;height:49px;width:100%;font:500 20px/1.4 "Segoe UI",sans-serif;min-width:0;caret-color:var(--acc);background:transparent;padding:0}
+#capture::placeholder{color:#6b7690;font-size:16px}
+#signal{display:flex;gap:7px;align-items:center;white-space:nowrap;color:var(--muted);font-size:13px}
+#signal:before,.dot{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;background:currentColor}
+#entry:focus-within #signal,#entry.won #live,.good{color:var(--green)}
+.bad{color:var(--red)}
+#feedback{min-height:26px;font-size:14px;line-height:1.35;margin-top:7px}
+#feedback:empty{min-height:12px}
+#manual{margin:17px 0;padding:13px 16px;display:flex;gap:10px;align-items:flex-start;background:#f1f4fc;border-radius:12px;font-size:15px}
+#manual.won{color:var(--green);background:var(--ok)}
+#manual svg{margin-top:1px}
+.boardarea{background:#f5f6fb;border:1px solid #e8eaf3;padding:12px 16px 14px;border-radius:16px}
+#layerBar{gap:5px;flex-wrap:wrap}
+#layers{gap:4px;flex-wrap:wrap}
+#layers button{font-size:13px;min-width:49px;padding:7px 11px;border-radius:8px;color:#56627b}
+#layers button.on{background:#283453;color:white}
+#follow{padding:6px 9px;color:#474aca;font-size:13px}
+#follow:disabled{opacity:1;background:transparent;color:#76829b;font-weight:500}
+.keyboard{display:flex;justify-content:center;gap:4.3%;margin:18px auto 12px;width:98%;max-width:930px;user-select:none;container-type:inline-size;padding-bottom:1.3%}
+.half{width:47.8%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,5.8cqw);grid-auto-flow:row;column-gap:0.68cqw;row-gap:.76cqw}
+.cap{--top:white;--edge:#c5cddf;--txt:#222e49;--sub:#79849e;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border:1px solid #cfd6e4;border-bottom:0;border-radius:1.05cqw;font-size:2.2cqw;line-height:1;font-weight:650;box-shadow:0 .36cqw 0 var(--edge),0 .56cqw .5cqw #1a245910;background:var(--top);color:var(--txt);transition:background .1s,color .1s;transform:translateY(var(--y)) rotate(var(--tilt,0deg))}
+.cap b{font-weight:650;white-space:nowrap}
+.cap .second{margin-left:.48cqw;font-size:1.6cqw;color:var(--sub);font-weight:600}
+.cap small{position:absolute;left:0;right:0;text-align:center;bottom:.47cqw;font-size:1.17cqw;color:var(--sub);font-weight:550;line-height:1}
+.cap.has b,.cap.has .second{margin-bottom:1.3cqw}
+.cap.service{--top:#e3e7f3;--edge:#b1bdd5;--txt:#37476b;--sub:#5b6885;border-color:#c9d1e4}
+.cap.wide{font-size:1.57cqw}
+.cap.extra{font-size:1.28cqw}
+.cap.off{--txt:#a1acc2;--top:#edf0f7;--edge:#d4dae8}
+.cap.danger{--txt:#914031;--top:#fbe9e5}
+.cap.passed{--top:#dbf6e9;--edge:#9dd6bf;--txt:#126248;--sub:#347c67;border-color:#addfc9}
+.cap.hold{--top:#ffeab9;--edge:#dda84e;--txt:#745116;--sub:#79521a;border-color:#e8bd70}
+.cap.target{--top:var(--acc);--txt:white;--sub:#eeedff;--edge:#3336a3;border-color:#494bd1;box-shadow:0 .36cqw 0 var(--edge),0 .58cqw 1.1cqw #5357d938}
+.cap.hit{--top:#148062;--edge:#085943;--sub:#fff;--txt:#fff;border-color:#096445;transform:translateY(calc(var(--y) + .25cqw)) rotate(var(--tilt,0deg))}
+.cap.miss{--top:#c63f4b;--edge:#963240;--sub:white;--txt:white;border-color:#9e3f4f}
+.legend{justify-content:center;flex-wrap:wrap;gap:8px 19px;margin-top:6px;font-size:13px;color:#55637e}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:3px;background:var(--acc)}
+.legend .color1 i{background:#ffdd93;border:1px solid #e1b663}
+.legend .color2 i{background:#9edbc3}
+#hint{font-size:14px;text-align:center;font-weight:500;margin:10px auto 0;color:#384863}
+#footer{gap:9px;flex-wrap:wrap;padding:19px 0}
+.actions2{gap:5px;flex-wrap:wrap}
+.primary{background:var(--acc);color:white;min-height:42px;padding:11px 19px}
+.primary:hover{background:#3c3fc0}
+.quiet{color:#596780}
+#problem:hover,.issue{color:var(--red);background:#ffeeed}
+#bottom{gap:12px;flex-wrap:wrap;padding:10px 3px}
+#bottom button{font-size:13px;color:var(--muted);padding:4px}
+#stream{margin-top:14px}
+.event{font-size:14px;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:9px 0;flex-wrap:wrap}
+.event code,code{font:14px/1.4 Consolas,monospace;overflow-wrap:anywhere}
+table{border-spacing:0;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{border:1px solid #d3dbe8;padding:6px 14px;text-align:center}
+th{font-weight:600;background:#eef1f7}
+td{min-width:64px}
+td.current{box-shadow:inset 0 0 0 2px var(--acc);background:var(--pale)}
+td.filled{color:var(--green);background:var(--ok)}
+#sample .sheetgoal{margin-left:15px;font-size:15px;color:#465372}
+dialog{width:min(590px,95vw);max-height:87vh;padding:24px 26px;border:0;border-radius:20px;box-shadow:0 24px 80px #13183629;color:var(--ink)}
+dialog::backdrop{background:#1220476b}
+dialog h3{margin:20px 0 5px;font-size:16px}
+dialog p,dialog li{font-size:15px;line-height:1.55;color:#45526d;margin:10px 0}
+dialog textarea{width:100%;padding:12px;resize:vertical;border:1px solid #c2ccdd;border-radius:9px}
+dialog .between{margin-bottom:15px}
+dialog .options{gap:7px;margin-top:14px;flex-wrap:wrap}
+dialog .listrow{width:100%;display:flex;align-items:center;text-align:left;gap:10px;justify-content:flex-start;padding:12px 7px;border-bottom:1px solid #edf0f6;border-radius:4px;font-size:15px;font-weight:500}
+.listrow span:last-child{font-size:13px;margin-left:auto;white-space:nowrap}
+.listrow.active{background:var(--pale)}
+[hidden]{display:none!important}
+@media(min-width:1101px) and (max-height:850px){
+.top{height:64px}.layout{margin-top:15px}.side{padding-top:14px}.group{min-height:42px;padding:9px}.panel{padding:15px 23px 0}h1{margin:5px 0 7px;font-size:28px}#sample{margin:12px 0}.token{height:35px}#capture{height:43px}.keyboard{max-width:min(92%,865px);margin:10px auto 7px}.boardarea{padding:9px 13px 10px}#footer{padding:12px 0}#feedback:empty{min-height:7px}.mode{margin-top:14px}#hint{margin-top:6px}
+}
+@media(max-width:1100px){.layout{grid-template-columns:225px minmax(0,1fr);gap:14px}.panel{padding:17px 16px 0}.group{font-size:13px;gap:7px;padding:10px 6px}.side{padding:14px 7px}.stat{gap:7px}.ring{width:51px}.stat strong{font-size:15px}.boardarea{padding:10px}.brand{min-width:175px}#layers button{min-width:0;padding:6px 8px}#footer button{font-size:13px;padding:10px}.mode{gap:7px}.keyboard{width:100%}.top{gap:10px}}
+@media(max-width:850px){.layout{display:flex;flex-direction:column;gap:13px;margin-top:12px}.top{height:auto;flex-wrap:wrap;padding-top:10px}.brand{min-width:0}.actions{order:1}nav{order:2;width:100%;height:40px}nav button{flex:1;margin:0}.side{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-radius:13px}#progress{border:none;margin:0;padding:0}.ring{width:43px}.ring b{font-size:12px}.stat .small{margin:0}.sideButton{width:auto;border:1px solid var(--line);padding:10px;border-radius:10px;margin:0}#groups,#memory{display:none}.mode{margin:6px 4px 0;justify-content:flex-end}.seg{padding:2px}.seg button{padding:6px 10px}.panel{border-radius:13px}#bottom{justify-content:flex-start}#feedback{font-size:13px}.group{min-height:37px}}
+@media(max-width:560px){.wrap{width:96%}.panel{padding:13px 11px 0}.top{padding:10px 6px 0}h1{font-size:24px}#desc{font-size:15px}#sample{gap:5px}.token{font-size:15px;min-width:31px;height:33px;padding:0 7px}#sample.long .token{font-size:18px;min-width:21px;padding:0 3px}.keyboard{flex-wrap:wrap;gap:22px;margin-bottom:19px;container-type:normal}.boardarea{container-type:inline-size}.half{width:96%;grid-template-rows:repeat(4,11.7cqw);column-gap:1.5cqw;row-gap:1.7cqw}.cap{font-size:4.5cqw;border-radius:2cqw;box-shadow:0 .85cqw 0 var(--edge)}.cap .second{font-size:3.45cqw;margin-left:.9cqw}.cap small{font-size:2.6cqw;bottom:1cqw}.cap.has b,.cap.has .second{margin-bottom:3.2cqw}.cap.wide{font-size:3.2cqw}.cap.extra{font-size:2.8cqw}#capture{font-size:17px}#capture::placeholder{font-size:14px}#entry{padding:0 8px;gap:7px}#signal{font-size:0;gap:0}.legend{font-size:11px;gap:9px}.legend span{gap:4px}#layers{gap:2px}#layers button{padding:6px;font-size:12px}#choose{font-size:0;gap:0;padding:7px}.tasktop #crumb{font-size:11px;gap:5px}#footer{padding:11px 0}#footer button{padding:10px 7px}#footer .actions2{width:100%;justify-content:space-between}#footer .primary{flex:1}#sample .sheetgoal{margin:0}#sample .arrow svg{width:11px}.event{font-size:13px}.actions{gap:0}dialog{padding:18px 15px}.listrow span:last-child{font-size:11px}#hint{font-size:13px}nav button{font-size:14px;padding:0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+
+.freeMode #entry{margin-top:17px}
+main{scroll-margin-top:12px}
+#entry.won #capture{color:var(--green)}
+@media(min-width:1101px) and (max-height:710px){
+ .top{height:56px}.layout{margin-top:10px}.panel{padding-top:10px}.keyboard{max-width: min(89%,730px);margin:7px auto 6px}
+ .group{min-height:36px;padding-block:7px}.boardarea{padding-block:7px}.sideButton{margin-top:6px;padding-block:9px}
+ #progress{padding-bottom:12px;margin-bottom:9px}.ring{width:54px}#sample{margin-block:10px}
+ #footer{padding-block:10px}.mode{margin-top:9px}#capture{height:40px}.token{height:32px}#desc{font-size:15px}
+ h1{font-size:25px}#hint{margin-top:4px}
+}
+</style>
+</head>
+<body>
+<header><div class="top wrap">
+<div class="brand"><svg viewBox="0 0 46 42" width="45" height="42" aria-hidden="true"><rect width="46" height="42" rx="13" fill="#5153d9"/><g fill="white"><path d="M7 12h5v5H7zm7-2h5v5h-5zM7 19h5v5H7zm7-2h5v5h-5zm13-7h5v5h-5zm7 2h5v5h-5zm-7 5h5v5h-5zm7 2h5v5h-5z"/><rect x="13" y="25" width="9" height="5" rx="1.4" transform="rotate(16 13 25)"/><rect x="24" y="27" width="9" height="5" rx="1.4" transform="rotate(-16 24 27)"/></g></svg><div>Mom42 v2<small>Ergonaut One</small></div></div>
+<nav><button id="guided">Практикум</button><button id="free">Свободный тест</button></nav>
+<div class="actions"><button id="help" title="Как пользоваться" aria-label="Как пользоваться"></button><button id="report">Отчёт</button></div>
+</div></header>
+<div class="wrap layout">
+<aside>
+<section class="side">
+<div id="progress"></div>
+<div id="groups"></div>
+<button id="allTasks" class="sideButton">Все задания</button>
+</section>
+<div class="mode"><span>Подключение</span><div class="seg" id="transport"><button data-link="BLE">Bluetooth</button><button data-link="USB">USB</button></div></div>
+<p class="muted small" id="memory"></p>
+</aside>
+<main>
+<section class="panel">
+<div class="tasktop"><div id="crumb"></div><div id="tasktools"><button id="restart" title="Начать задание заново" aria-label="Повторить"></button><button id="choose">Выбрать задание</button></div></div>
+<h1 id="title"></h1>
+<div id="desc"></div>
+<div id="sample"></div>
+<div id="entry"><div id="live"></div><input id="capture" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off" aria-label="Поле проверки клавиатуры"><span id="signal"></span></div>
+<div id="feedback" role="status" aria-live="polite"></div>
+<div id="manual"></div>
+<div class="boardarea">
+<div id="layerBar"><div id="layers"></div><button id="follow" title="Вернуть подсказки задания">К заданию</button></div>
+<div class="keyboard" id="board"></div>
+<div class="legend" id="legend"></div>
+<div id="hint"></div>
+</div>
+<div id="stream"></div>
+<div id="footer"></div>
+</section>
+<div id="bottom"></div>
+</main>
+</div>
+<dialog id="modal"><div id="dialogContent"></div></dialog>
+<script>
+'use strict';
+const layers=[[["FUN","","FUN → FUN"],["Й","","Q → Й / Q"],["Ц","","W → Ц / W"],["У","","E → У / E"],["К","","R → К / R"],["Е","","T → Е / T"],["SYM","","SYM → SYM"],["Ф","Win","A → Ф / A · удержание Win"],["Ы","Alt","S → Ы / S · удержание Alt"],["В","Ctrl","D → В / D · удержание Ctrl"],["А","Shift","F → А / F · удержание Shift"],["П","","G → П / G"],["123","","123 → 123"],["Я","","Z → Я / Z"],["Ч","","X → Ч / X"],["С","","C → С / C"],["М","","V → М / V"],["И","","B → И / B"],["Tab","MED","левый внешний → Tab · удержание MED"],["Пробел","","левый средний → Пробел"],["NAV","","левый внутренний → NAV"],["Н","","Y → Н / Y"],["Г","","U → Г / U"],["Ш","","I → Ш / I"],["Щ","","O → Щ / O"],["З","","P → З / P"],["Х","","[ → Х / ["],["Р","","H → Р / H"],["О","Shift","J → О / J · удержание Shift"],["Л","Ctrl","K → Л / K · удержание Ctrl"],["Д","Alt","L → Д / L · удержание Alt"],["Ж","Win","; → Ж / ; · удержание Win"],["Э","","' → Э / '"],["Т","","N → Т / N"],["Ь","","M → Ь / M"],["Б","",", → Б / ,"],["Ю","",". → Ю / ."],["Ё","","` → Ё / `"],["Ъ","","] → Ъ / ]"],["SYM","","правый внутренний → SYM"],["⌫","NUM","правый средний → ⌫ · удержание NUM"],["Enter","FUN","правый внешний → Enter · удержание FUN"]],[["FUN","","FUN → FUN"],["⌫","Й","Q → ⌫"],["7","Ц","W → 7"],["8","У","E → 8"],["9","К","R → 9"],["/","Е","T → /"],["-","SYM","SYM → -"],[",","Ф","A → , · Alt + 0044"],["4","Ы","S → 4"],["5","В","D → 5"],["6","А","F → 6"],["+","П","G → +"],["АБВ","123","123 → АБВ"],[".","Я","Z → . · Alt + 0046"],["1","Ч","X → 1"],["2","С","C → 2"],["3","М","V → 3"],["*","И","B → *"],["Tab","","левый внешний → Tab"],["0","","левый средний → 0"],["Enter","","левый внутренний → Enter"],["=","Н","Y → ="],["(","Г","U → ("],[")","Ш","I → )"],["%","Щ","O → %"],[":","З","P → : · Alt + 0058"],["00","Х","[ → Два нуля · при фиксированном или временном NUM"],["Esc","Р","H → Esc"],["Shift","О","J → Shift"],["Ctrl","Л","K → Ctrl"],["Alt","Д","L → Alt"],["Win","Ж","; → Win"],["Del","Э","' → Del"],["←","Т","N → ←"],["↓","Ь","M → ↓"],["↑","Б",", → ↑"],["→","Ю",". → →"],["Лист←","Ё","` → Лист←"],["Лист→","Ъ","] → Лист→"],["000","","правый внутренний → Три нуля · удобнее при фиксированном NUM"],["⌫","","правый средний → ⌫"],["Enter","","правый внешний → Enter"]],[["Esc","FUN","FUN → Esc"],["!","Й","Q → !"],["?","Ц","W → ? · Alt + 0063"],["(","У","E → ("],[")","К","R → )"],["%","Е","T → %"],["SYM²","SYM","SYM → SYM²"],["-","Ф","A → -"],[":","Ы","S → : · Alt + 0058"],[",","В","D → , · Alt + 0044"],[".","А","F → . · Alt + 0046"],["\"","П","G → \" · Alt + 0034"],["\\","123","123 → \\"],["_","Я","Z → _"],[";","Ч","X → ; · Alt + 0059"],["/","С","C → /"],["@","М","V → @ · Alt + 0064"],["*","И","B → *"],["=","","левый внешний → ="],["Пробел","SYS","левый средний → Пробел · удержание SYS"],["+","","левый внутренний → +"],["=","Н","Y → ="],["[","Г","U → [ · Alt + 0091"],["]","Ш","I → ] · Alt + 0093"],["{","Щ","O → { · Alt + 0123"],["}","З","P → } · Alt + 0125"],["*","Х","[ → *"],["'","Р","H → ' · Alt + 0039"],["Shift","О","J → Shift"],["Ctrl","Л","K → Ctrl"],["Alt","Д","L → Alt"],["Win","Ж","; → Win"],["\"","Э","' → \" · Alt + 0034"],["|","Т","N → | · Alt + 0124"],["<","Ь","M → < · Alt + 0060"],[">","Б",", → > · Alt + 0062"],[";","Ю",". → ; · Alt + 0059"],[":","Ё","` → : · Alt + 0058"],["⌫","Ъ","] → ⌫"],["SYM","","правый внутренний → SYM"],["⌫","","правый средний → ⌫"],["Enter","","правый внешний → Enter"]],[["Esc","FUN","FUN → Esc"],["`","Й","Q → ` · Alt + 0096"],["~","Ц","W → ~ · Alt + 0126"],["'","У","E → ' · Alt + 0039"],["\"","К","R → \" · Alt + 0034"],["|","Е","T → | · Alt + 0124"],["SYM²","SYM","SYM → SYM²"],["#","Ф","A → # · Alt + 0035"],["$","Ы","S → $ · Alt + 0036"],["[","В","D → [ · Alt + 0091"],["]","А","F → ] · Alt + 0093"],["&","П","G → & · Alt + 0038"],["—","","123 → —"],["<","Я","Z → < · Alt + 0060"],[">","Ч","X → > · Alt + 0062"],["{","С","C → { · Alt + 0123"],["}","М","V → } · Alt + 0125"],["^","И","B → ^ · Alt + 0094"],["=","","левый внешний → ="],["Пробел","","левый средний → Пробел"],["+","","левый внутренний → +"],["—","","Y → —"],["—","","U → —"],["—","","I → —"],["—","","O → —"],["—","","P → —"],["—","","[ → —"],["—","","H → —"],["Shift","О","J → Shift"],["Ctrl","Л","K → Ctrl"],["Alt","Д","L → Alt"],["Win","Ж","; → Win"],["—","","' → —"],["—","","N → —"],["—","","M → —"],["—","",", → —"],["—","",". → —"],["—","","` → —"],["—","","] → —"],["—","","правый внутренний → —"],["⌫","","правый средний → ⌫"],["Enter","","правый внешний → Enter"]],[["FUN","","FUN → FUN"],["Esc","Й","Q → Esc"],["F7","Ц","W → F7"],["F8","У","E → F8"],["F9","К","R → F9"],["F10","Е","T → F10"],["Del","SYM","SYM → Del"],["=","Ф","A → ="],["F4","Ы","S → F4"],["F5","В","D → F5"],["F6","А","F → F6"],["F11","П","G → F11"],["⌫","123","123 → ⌫"],["Фильтр","Я","Z → Фильтр"],["F1","Ч","X → F1"],["F2","С","C → F2"],["F3","М","V → F3"],["F12","И","B → F12"],["Формат","","левый внешний → Формат"],["Строка","","левый средний → Строка"],["Столб","","левый внутренний → Столб"],["Дата","Н","Y → Текущая дата · Ctrl + ; · проверить в Excel RU и EN"],["Время","Г","U → Текущее время · Ctrl + Shift + ; · проверить в Excel RU и EN"],["Σ","Ш","I → Автосумма · Alt + ="],["Спец.","Щ","O → Специальная вставка · Ctrl + Alt + V"],["Печать","З","P → Диалог печати · Ctrl + P"],["—","Х","[ → Свободно"],["Список","","H → Раскрыть список · Alt + ↓"],["Shift","О","J → Shift"],["Ctrl","Л","K → Ctrl"],["Alt","Д","L → Alt"],["Win","Ж","; → Win"],["↵ строка","","' → Перенос внутри ячейки · Alt + Enter"],["Зап. ↓","","N → Заполнить вниз · Ctrl + D"],["Зап. →","","M → Заполнить вправо · Ctrl + R"],["Диап.","",", → Заполнить выделение · Ctrl + Enter"],["—","",". → —"],["—","","` → —"],["—","","] → —"],["—","","правый внутренний → —"],["⌫","","правый средний → ⌫"],["FUN","","правый внешний → FUN"]],[["Esc","FUN","FUN → Esc"],["Повтор","Й","Q → Повторить действие · Ctrl + Y"],["Окна","Ц","W → Окна"],["Поиск","У","E → Поиск"],["F2","К","R → F2"],["Сохр","Е","T → Сохр"],["Все","SYM","SYM → Все"],["Win","Ф","A → Win"],["Alt","Ы","S → Alt"],["Ctrl","В","D → Ctrl"],["Shift","А","F → Shift"],["Замена","П","G → Найти и заменить · Ctrl + H"],["Del","123","123 → Del"],["Отмен","Я","Z → Отмен"],["Вырез","Ч","X → Вырез"],["Копия","С","C → Копия"],["Встав","М","V → Встав"],["Сл.⌫","И","B → Сл.⌫"],["Tab","","левый внешний → Tab"],["Пробел","","левый средний → Пробел"],["NAV","","левый внутренний → NAV"],["Док. ↑","Н","Y → Начало документа · Ctrl + Home"],["Home","Г","U → Home"],["PgDn","Ш","I → PgDn"],["PgUp","Щ","O → PgUp"],["End","З","P → End"],["Док. ↓","Х","[ → Конец документа · Ctrl + End"],["Enter","Р","H → Enter"],["←","О","J → ←"],["↓","Л","K → ↓"],["↑","Д","L → ↑"],["→","Ж","; → →"],["⌫","Э","' → ⌫"],["⇧Tab","Т","N → ⇧Tab"],["Слово←","Ь","M → Слово←"],["Лист←","Б",", → Лист←"],["Лист→","Ю",". → Лист→"],["Слово→","Ё","` → Слово→"],["Tab","Ъ","] → Tab"],["Del","","правый внутренний → Del"],["⌫","","правый средний → ⌫"],["Enter","","правый внешний → Enter"]],[["—","","FUN → —"],["+ вклад.","","Q → Новая вкладка · Ctrl + T"],["Вернуть","","W → Открыть закрытую вкладку · Ctrl + Shift + T"],["Файлы","","E → Проводник · Win + E"],["Стол","","R → Рабочий стол · Win + D"],["—","","T → —"],["—","","SYM → —"],["Win","Ф","A → Win"],["Alt","Ы","S → Alt"],["Ctrl","В","D → Ctrl"],["Shift","А","F → Shift"],["—","","G → —"],["—","","123 → —"],["—","","Z → —"],["—","","X → —"],["—","","C → —"],["—","","V → —"],["—","","B → —"],["MED","","левый внешний → MED"],["Пробел","","левый средний → Пробел"],["—","","левый внутренний → —"],["Кальк","Н","Y → Кальк"],["—","","U → —"],["—","","I → —"],["—","","O → —"],["Замок","","P → Заблокировать Windows · удержание 600 мс → Win + L"],["—","","[ → —"],["Тише","Р","H → Тише"],["Пред","О","J → Пред"],["Пауза","Л","K → Пауза"],["След","Д","L → След"],["Громч","Ж","; → Громч"],["Звук","Э","' → Звук"],["Снимок","Т","N → Снимок"],["—","","M → —"],["—","",", → —"],["—","",". → —"],["—","","` → —"],["—","","] → —"],["—","","правый внутренний → —"],["—","","правый средний → —"],["—","","правый внешний → —"]],[["Boot","лев.","FUN → Boot"],["BT1","Й","Q → BT1"],["BT2","Ц","W → BT2"],["BT3","У","E → BT3"],["BT4","К","R → BT4"],["BT5","Е","T → BT5"],["—","","SYM → —"],["USB","Ф","A → USB"],["BLE","Ы","S → BLE"],["—","","D → —"],["—","","F → —"],["—","","G → —"],["—","","123 → —"],["—","","Z → —"],["—","","X → —"],["—","","C → —"],["—","","V → —"],["—","","B → —"],["—","","левый внешний → —"],["Пробел","держ.","левый средний → Пробел · удержание держ."],["—","","левый внутренний → —"],["—","","Y → —"],["—","","U → —"],["—","","I → —"],["—","","O → —"],["—","","P → —"],["Boot","прав.","[ → Boot"],["—","","H → —"],["—","","J → —"],["—","","K → —"],["—","","L → —"],["—","","; → —"],["—","","' → —"],["—","","N → —"],["—","","M → —"],["—","",", → —"],["—","",". → —"],["—","","` → —"],["Снять","2 с","] → Снять · держать 2 с"],["SYM","держ.","правый внутренний → SYM · удержание держ."],["—","","правый средний → —"],["—","","правый внешний → —"]]];
+const sections=['Клавиши','Печать','Цифры','Символы','Модификаторы','Навигация','Excel и F-клавиши','Связь и медиа'];
+const icons=['keyboard','type','calc','symbol','shift','move','grid','bluetooth'];
+const names=['АБВ','NUM','SYM','SYM²','FUN','NAV','MED','SYS'];
+const phys='FUN Q W E R T SYM A S D F G 123 Z X C V B Tab Space NAV Y U I O P [ H J K L ; ;quote N M , . ;tick ] SYM Backspace Enter'.split(' ');
+phys[32]="'";phys[37]=String.fromCharCode(96);
+const codes=phys.map((k,i)=>/^[A-Z]$/.test(k)?'Key'+k:({26:'BracketLeft',31:'Semicolon',32:'Quote',35:'Comma',36:'Period',37:'Backquote',38:'BracketRight',18:'Tab',19:'Space',40:'Backspace',41:'Enter'})[i]||'');
+const friendly={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',PageUp:'PgUp',PageDown:'PgDn',Backspace:'⌫',Space:'Пробел',Escape:'Esc',Delete:'Del',BracketLeft:'[',BracketRight:']',Quote:"'",Semicolon:';',Backquote:phys[37],Comma:',',Period:'.',ControlLeft:'Ctrl',ShiftLeft:'Shift',MetaLeft:'Win',AltLeft:'Alt'};
+const label=s=>friendly[s]||s.replace(/^Key(?=[A-Z]$)|^Digit/,'');
+const tasks=[];let g=0;
+function add(title,desc,items,opt={}){tasks.push({g,title,desc,kind:'seq',items,...opt})}
+function step(code,pos,layer=0,hold=[],text='',note=''){return {code,pos,layer,hold,text:text||code.split('+').map(label).join('+'),note}}
+const basic=(positions)=>positions.map(i=>step(codes[i],i));
+function manual(title,desc,layer,hold,positions,what){add(title,desc,[step('',positions[0],layer,hold)],{kind:'manual',positions,what})}
+const doneNum='Погаси 123 перед следующим заданием.';
+const syl='Положения букв в инструкциях даны по английской раскладке.';
+function write(title,desc,str,positions,opt={}){
+ const items=Array.from(str,(ch,i)=>{let p=positions[i];if(typeof p==='number')p=[p];return {...step('',p[0],p[1]||0,p[2]||[],ch===' '?'␣':ch,p[3]),char:ch}});
+ add(title,desc,items,{kind:'text',...opt})
+}
+function word(title,desc,str,lang){
+ const positions=Array.from(str,c=>c===' '?19:phys.findIndex((p,i)=>codes[i] && (lang==='RU'?layers[0][i][0]:p).toLowerCase()===c.toLowerCase()));
+ write(title,desc,str,positions,{lang})
+}
+add('Проверим обе половинки','Нажми по очереди четыре клавиши. Начни с Q (Й) слева, затем перейди к Y (Н) справа. Подойдёт любой язык.',basic([1,21,10,28]));
+add('Верхний ряд','Иди слева направо по подсвеченным клавишам. Нажимай коротко, по одной.',basic([1,2,3,4,5,21,22,23,24,25,26]));
+add('Домашний ряд','Нажимай коротко. Если держать клавишу дольше, вместо буквы может включиться модификатор.',basic([7,8,9,10,11,27,28,29,30,31,32]));
+add('Нижний ряд','Пройди ряд слева направо. В самом конце находятся Ё и Ъ.',basic([13,14,15,16,17,33,34,35,36,37,38]));
+add('Клавиши под большими пальцами','Коротко нажми Tab и пробел слева, затем Backspace и Enter справа. Не удерживай их.',basic([18,19,40,41]));
+add('Пять переключателей слоёв','Проверим по результату пять клавиш, которые сами не печатают. Следуй подсказке под схемой.',[
+ step('F2',15,4,[0],'F2','Нажми и отпусти левую FUN, затем нажми C.'),
+ step('Shift+Digit1',1,2,[6],'!','Нажми и отпусти левую SYM, затем нажми Q.'),
+ step('Digit5',9,1,[12],'5','Коснись 123 и нажми D. Оставь цифровой слой включённым.'),
+ step('KeyD',9,0,[12],'D','Ещё раз нажми 123 и коротко нажми D для проверки выхода из NUM.'),
+ step('ArrowLeft',28,5,[20],'←','Держи левую NAV и нажми J. Отпусти обе.'),
+ step('Shift+Digit9',3,2,[39],'(','Удерживай правую SYM и нажми E.')]);
+g=1;
+word('Русская раскладка','Включи русский язык в Windows. Набери фразу строчными буквами. Пробел отмечен знаком ␣.','мама дома','RU');
+word('Все 33 русские буквы','Включи русский язык. Набери буквы по рядам. В конце проверь Ё и Ъ.','йцукенгшщзхфывапролджэячсмитьбюёъ','RU');
+word('Английская раскладка','Включи English (US) в Windows и пройди три ряда. Регистр важен.','qwertyuiopasdfghjklzxcvbnm','EN');
+word('Быстрые перекаты','Включи русский язык. Набери фразу в привычном темпе. Не должны срабатывать Ctrl, Alt и Win.','ваша смена на завтра','RU');
+write('Смена языка на лету','Начни на русском. Напечатай «й», удерживай Ж (;) 0,3 с и нажми пробел. Отпусти обе, набери q. Верни русский так же через A и пробел, затем нажми Q.','йqй',[1,[1,0,[31,19],'Удерживай Ж (;) и нажми пробел. Отпусти обе и нажми Q.'],[1,0,[7,19],'Удерживай A и нажми пробел. Отпусти обе и нажми Q.']]);
+g=2;
+const np=c=>layers[1].findIndex(k=>k[0]===c);
+const numpos=(s,h=12)=>Array.from(s,c=>[np(c),1,[h]]);
+write('Калькулятор левой рукой','Коснись 123 слева внизу. Правую руку оставь на мыши. Набери цифры, затем выключи NUM кнопкой 123.','7894561230',numpos('7894561230'),{after:doneNum});
+write('Суммы и разделители','Включи NUM через 123. Запятая находится на A, точка на Z, ноль на пробеле. Вводи без пробелов.','12,50+3.75-6*4/2',numpos('12,50+3.75-6*4/2'),{after:doneNum});
+add('Временные цифры','Начни с выключенного NUM. Удерживай правую среднюю клавишу ⌫, набери 507. Отпусти её и нажми D.',[...Array.from('507',c=>step('Digit'+c,np(c),1,[40],c,'Держи правую среднюю ⌫ для временного NUM.')),step('KeyD',9,0,[],'D','Отпусти ⌫ и коротко нажми D.')]);
+add('Возврат к тексту','Нажми 123 и пройди последовательность левой рукой. Перед последней клавишей выключи NUM.',[step('Digit1',14,1,[12]),step('Tab',18,1,[12]),step('Digit2',15,1,[12]),step('Enter',20,1,[12]),step('KeyQ',1,0,[12],'Q','Нажми 123 ещё раз, затем Q.')]);
+write('Двойной и тройной ноль','Включи 123. Нажми X (1), Х ([) один раз для 00, C (2), затем правую внутреннюю SYM один раз для 000. Выключи 123.','1002000',[14,26,26,15,39,39,39].map(i=>[i,1,[12]]),{after:doneNum});
+g=3;
+const symParts=[[2,[9,10,8,14,1,2,5,11],'Пунктуация'],[2,[3,4,7,13,15,12,16,17,18,20],'Скобки и знаки'],[3,[9,10,15,16,13,14,3,5],'Парные знаки'],[3,[1,2,7,8,11,17],'Редкие символы']];
+for(const lang of ['RU','EN'])for(const [l,ps,title] of symParts){
+ const ru=lang==='RU', marker=ru?'й':'q', s=ps.map(i=>layers[l][i][0]).join('');
+ const prep=l===2?'Удерживай правую SYM до конца строки.':'Дважды нажми левую SYM и удерживай второе нажатие до конца строки.';
+ write(title+' · '+lang,'Включи '+(ru?'русский':'English (US)')+' и нажми Q для проверки языка. '+prep+' Дай Windows время на Alt-коды.',marker+s,[[1,0,[],'Сначала нажми только Q. Ожидается «'+marker+'».'],...ps.map(i=>[i,l,[l===2?39:6],l===2?'Держи правую SYM. Набирай знаки левой рукой.':'Левая SYM дважды, второе нажатие держи.'])],{lang});
+}
+write('Префикс на один знак','Включи русский. Коснись левой SYM, отпусти и нажми D. Затем снова нажми D уже без слоя. Повтори с F.',',в.а',[[9,2,[6],'Коснись левой SYM, затем D.'],9,[10,2,[6],'Коснись левой SYM, затем F.'],10],{lang:'RU'});
+g=4;
+add('Shift с обеих сторон','Удерживай букву домашнего ряда примерно 0,3 секунды и нажимай букву другой рукой.',[step('Shift+KeyY',21,0,[10],'Shift+Y','Удерживай F слева и нажми Y справа.'),step('Shift+KeyQ',1,0,[28],'Shift+Q','Отпусти всё. Удерживай J справа и нажми Q слева.'),step('KeyQ',1,0,[],'Q','Отпусти J. Проверь Q без Shift.')]);
+add('Ctrl и Alt с домашнего ряда','Каждый модификатор держи до нажатия второй клавиши. Между сочетаниями отпускай обе.',[
+ step('Ctrl+KeyY',21,0,[9],'Ctrl+Y','Держи D и нажми Y.'),step('Ctrl+KeyC',15,0,[29],'Ctrl+C','Держи K и нажми C.'),step('Alt+KeyJ',28,0,[8],'Alt+J','Держи S и коротко нажми J.'),step('Alt+KeyX',14,0,[30],'Alt+X','Держи L и нажми X.')],{fallback:true});
+for(const sym of [false,true]){
+ const gate=sym?39:20, l=sym?2:5, mods=sym?[29,28]:[9,10];
+ add('Очередь модификаторов · '+(sym?'SYM':'NAV'),'Держи '+(sym?'правую SYM, коснись K и J':'левую NAV, коснись D и F')+' по очереди. Отпусти слой, нажми G дважды. Первая G с Ctrl и Shift, вторая без модификаторов.',[step('Ctrl+Shift+KeyG',11,l,[gate,...mods],'Ctrl+Shift+G','Собери очередь, отпусти слой и нажми G.'),step('KeyG',11,0,[],'G','Ещё раз G. Модификаторы должны сброситься.')]);
+}
+add('Удержание после выхода со слоя','Держи NAV и нажми D. Продолжай держать D, отпусти NAV и дважды нажми Y. Затем отпусти D и снова нажми Y.',[step('Ctrl+KeyY',21,0,[9],'Ctrl+Y','Держи D, отпусти NAV и нажми Y.'),step('Ctrl+KeyY',21,0,[9],'Ctrl+Y'),step('KeyY',21)]);
+manual('Win с домашнего ряда','Удерживай A около 0,4 секунды и отпусти. Закрой Пуск мышью и повтори с клавишей Ж (;).',0,[7,31],[],'Пуск открылся с каждой стороны, после закрытия текст печатается нормально.');
+manual('Двойное нажатие Win','Удерживай NAV, два раза коротко нажми A и отпусти NAV. Затем закрой меню мышью.',5,[20],[7],'Пуск открылся один раз. Win не остался зажатым.');
+g=5;
+const nav=(c,p,t)=>step(c,p,5,[20],t);
+add('Стрелки на домашнем ряду','Держи NAV под левым большим пальцем. Нажимай J, K, L и ; справа.',[nav('ArrowLeft',28),nav('ArrowDown',29),nav('ArrowUp',30),nav('ArrowRight',31)]);
+add('Перемещение по документу','Держи NAV. Пройди U, I, O, P, затем M и Ё для перехода по словам.',[nav('Home',22),nav('PageDown',23),nav('PageUp',24),nav('End',25),nav('Ctrl+ArrowLeft',34),nav('Ctrl+ArrowRight',37)]);
+add('Повтор Backspace','Держи NAV слева, затем удерживай среднюю правую ⌫ до трёх автоповторов. Отпусти ⌫, затем NAV.',[nav('Backspace',40,'⌫ × 3')],{kind:'repeat'});
+add('Удаление и переходы','Удерживай NAV. Нажми B для удаления слова, затем правую внутреннюю SYM, N, Ъ и H.',[nav('Ctrl+Backspace',17),nav('Delete',39),nav('Shift+Tab',33),nav('Tab',38),nav('Enter',27)]);
+add('Команды редактирования','Держи NAV. Проверь выделение, отмену, вырезание, копирование и вставку. Здесь проверяем сочетания без обращения к буферу обмена.',[nav('Ctrl+KeyA',6),nav('Ctrl+KeyZ',13),nav('Ctrl+KeyX',14),nav('Ctrl+KeyC',15),nav('Ctrl+KeyV',16)]);
+manual('Переключение окон','Открой два обычных окна. Удерживай NAV и несколько раз нажми W. Для обратного хода добавь F. Отпусти NAV и вернись сюда.',5,[20],[2,10],'Окна менялись до отпускания NAV. После отпускания Alt не залип.');
+manual('Переключение вкладок','Открой три вкладки. Из средней удерживай NAV. Нажми Ю для следующей вкладки и Б для возврата. Отпусти NAV и проверь обычный ввод.',5,[20],[36,35],'Ctrl + Page Down и Ctrl + Page Up меняют вкладки в обе стороны. Ctrl отпущен.');
+add('Отмена, повтор и замена','Держи NAV. Нажми Z, Q и G. Отпусти NAV, нажми D без модификаторов.',[nav('Ctrl+KeyZ',13),nav('Ctrl+KeyY',1),nav('Ctrl+KeyH',11),step('KeyD',9)],{fallback:true});
+add('Границы документа','Удерживай NAV. Нажми Y для начала документа и Х ([) для конца.',[nav('Ctrl+Home',21),nav('Ctrl+End',26)]);
+g=6;
+add('Заполни три ячейки','Включи 123. Введи 12, Tab, 34, Enter и 56. Проверяем перемещение по ячейкам левой рукой.',[...Array.from('12',c=>step('Digit'+c,np(c),1,[12])),step('Tab',18,1,[12]),...Array.from('34',c=>step('Digit'+c,np(c),1,[12])),step('Enter',20,1,[12]),...Array.from('56',c=>step('Digit'+c,np(c),1,[12]))],{kind:'sheet',after:doneNum});
+const fp=[14,15,16,8,9,10,2,3,4,5,11,17];
+add('F2 и F4 для формул','Коснись левой FUN, отпусти и нажми C. Для второй команды удерживай правый Enter и нажми S.',[step('F2',15,4,[0],'F2','Левая FUN как префикс, затем C.'),step('F4',8,4,[41],'F4','Удерживай правый Enter и нажми S.')],{fallback:true});
+for(let lo of [1,5,9]){
+ const ns=[lo,lo+1,lo+2,lo+3];
+ add('Функциональный ряд F'+lo+'–F'+(lo+3),'Удерживай левую FUN. Браузер может перехватить F-клавиши. Для проверки вне страницы используй пустую книгу Excel и вернись сюда.',ns.map(n=>step('F'+n,fp[n-1],4,[0])),{fallback:true});
+}
+add('Строка и столбец','Держи левую FUN. Пробел выбирает строку, соседняя NAV выбирает столбец. Проверим отправленные сочетания.',[step('Shift+Space',19,4,[0]),step('Ctrl+Space',20,4,[0])],{fallback:true});
+manual('Формат и фильтры в Excel','В пустой книге с пробным столбцом удерживай FUN и нажми Tab. Закрой диалог через Esc (FUN + Q). Затем FUN + Z дважды.',4,[0],[18,1,13],'Открылся формат ячейки, фильтр включился и выключился.');
+manual('Листы через NAV','В тестовой книге с двумя листами с первого листа удерживай NAV. Нажми Ю, затем Б.',5,[20],[36,35],'Выбран второй лист, затем снова первый.');
+manual('Листы через NUM','Закрепи 123. На первом листе нажми Ъ, затем Ё. Выключи 123.',1,[12],[38,37],'Сначала второй лист, затем первый.');
+manual('Дата и время в Excel','В пустой книге на RU удерживай левую FUN и нажми Y. Отпусти FUN и перейди в другую ячейку. Повтори с U. Проверь ещё раз на EN. Запиши различия в заметке.',4,[0],[21,22],'Y вставляет текущую дату, U — время в обоих языках.');
+manual('Автосумма и вставка','Введи 2 и 3 в A1 и A2. В A3 нажми FUN + I и подтверди Enter. Скопируй A3, выбери B3, нажми FUN + O. Закрой окно через Esc.',4,[0],[23,24],'Сумма равна 5. Открывается специальная вставка.');
+manual('Печать и свободная позиция','В пустой книге нажми FUN + Х ([). Затем FUN + P. Выйди через Esc без печати.',4,[0],[26,25],'Х ничего не делает, P открывает окно печати.');
+manual('Список и перенос строки','В Excel выбери ячейку с выпадающим списком и нажми FUN + H. Закрой список. В пустой ячейке набери А, нажми FUN + Э, набери Б и заверши Enter.',4,[0],[27,32],'Список раскрывается, А и Б в разных строках одной ячейки.');
+manual('Заполнение диапазонов','В пустой книге введи 7 в A1. Выдели A1:A3 и нажми FUN + N. Выдели A1:C1 и нажми FUN + M. Выдели B2:C3, набери 9 и нажми FUN + Б.',4,[0],[33,34,35],'Семёрки в первом столбце и первой строке, четыре девятки в B2:C3.');
+manual('Десятичный разделитель','В пустой книге Excel введи через NUM число 1,5 и отдельно 1.5. Проверь, какой разделитель даёт число, а какой дату или текст. Запиши результат в заметку.',1,[12],[7,13],'Оба знака передаются, нужный для настроек Excel разделитель работает. После проверки выключи 123.');
+g=7;
+manual('Новая и закрытая вкладка','Удерживай Tab и нажми Q. Отпусти Tab. Закрой мышью только что открытую пустую вкладку. Зажми Tab и нажми W.',6,[18],[1,2],'Новая вкладка открывается и возвращается после закрытия.');
+manual('Проводник и рабочий стол','Держи Tab и нажми E. Затем Tab + R дважды с удержанием Tab.',6,[18],[3,4],'Проводник открылся, рабочий стол появился и окна вернулись.');
+manual('Защита блокировки Windows','Проверяй только если можешь разблокировать ПК. Удерживая Tab, коротко нажми P и отпусти. Затем удерживай P дольше 0,6 с при зажатом Tab. Отпусти P и Tab. Войди обратно в Windows.',6,[18],[25],'Короткое нажатие не блокирует ПК. Долгое вызывает блокировку Windows.');
+manual('Громкость','Удерживай левую внешнюю Tab. Нажми H для уменьшения громкости, затем ; для возврата. Проверь выключение и возврат звука клавишей Э. Не меняй системную громкость, если это мешает окружающим.',6,[18],[27,31,32],'Громкость менялась, после проверки восстановлена.');
+manual('Управление плеером','Запусти подходящий плейлист. Удерживай Tab и проверь J, K, L для предыдущего трека, паузы и следующего трека.',6,[18],[28,29,30],'Плеер отреагировал на все три команды.');
+manual('Калькулятор и снимок','Держи Tab, нажми Y. Закрой калькулятор, вернись сюда и нажми Tab + N с удержанием Tab. Выйди из режима снимка через Esc, ничего не выделяя.',6,[18],[21,33],'Открылись калькулятор и панель снимка экрана.');
+manual('Заряд и связь половинок','Перезапусти обе половинки рядом. Первая индикация показывает заряд, следующая — связь. На правой в исправленной версии синий означает подключение, красный — отсутствие связи в момент проверки.',0,[],[1,21],'Справа есть сигнал подключения, обе стороны печатают. Порог высокого заряда 80%, низкого 20%.');
+const sysDesc='На базе держи правую SYM, добавь левый пробел на 0,6 с и держи обе.';
+manual('Системный слой',sysDesc+' Дождись индикации и отпусти обе клавиши. Не нажимай Boot или Ъ.',7,[39,19],[],'Индикация SYS появилась и погасла при выходе. Профиль сохранился.');
+manual('Профили Bluetooth',sysDesc+' Q, W, E, R, T соответствуют профилям 1–5. Выбери знакомый профиль и вернись на исходный. Можно проверить на двух уже сопряжённых устройствах. Не удерживай Ъ.',7,[39,19],[1,2,3,4,5],'Количество вспышек совпало с номером профиля. Исходное устройство снова принимает ввод.');
+manual('USB и Bluetooth',sysDesc+' В SYS нажми A для USB, S для Bluetooth. Проверь оба варианта с подключённым кабелем и сопряжённым ПК. Верни исходный режим.',7,[39,19],[7,8],'При выборе каждого доступного выхода обе половинки печатают. Переключатель в тренажёре служит только для учёта результатов.');
+add('Проверка после переподключения','Отключи и снова включи клавиатуру. Дождись подключения. Нажми Q, P, Z, M и пробел, не меняя профиль.',basic([1,25,13,34,19]));
+
+const paths={
+keyboard:'M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2M6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15.5h8',
+type:'M4 7V4h16v3M12 4v16M8 20h8',
+calc:'M6 2h12q2 0 2 2v16q0 2-2 2H6q-2 0-2-2V4q0-2 2-2M8 6h8v3H8zM8 13h.1M12 13h.1M16 13h.1M8 17h.1M12 17h.1M16 17h.1',
+symbol:'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17',
+shift:'M12 3 2 13h6v7h8v-7h6z',
+move:'M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3',
+grid:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M3 9h18M3 15h18M9 3v18M15 9v12',
+bluetooth:'M5 6l13 11-6 5V2l6 5L5 18',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.4 2.7Q12 12.4 12 14M12 17h.01',
+download:'M12 3v12M7 10l5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+reset:'M3 4v6h6M3 10a9.2 9.2 0 1 1 .8 7',
+list:'M8 6h13M8 12h13M8 18h13M3 6h.2M3 12h.2M3 18h.2',
+next:'M4 12h16M14 6l6 6-6 6',prev:'M20 12H4m6-6-6 6 6 6',check:'M4 13l5 5L20 6',
+x:'M6 6l12 12M6 18 18 6',flag:'M5 21V4q4-3 9 0 3 1 6-1v10q-3 2-7 0-4-2-8 0',
+eye:'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+cursor:'M4 3h16v18H4zM8 8l4 4-4 4m6 0h3',
+play:'M5 3v18l15-9z',lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
+note:'M4 4h16v12l-5 5H4zM8 9h8M8 13h6M15 21v-5h5',
+};
+const icon=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[n]+'"/></svg>';
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const input=$('capture'),modal=$('modal'),storeKey='mom42.test.v2layout.1';
+const pad=x=>String(x).padStart(2,'0');
+const captions={pass:'Пройдено',manual:'Вручную',issue:'Проблема',skip:'Отложено',none:'Не пройдено'};
+const activeGroups=n=>tasks.map((t,i)=>t.g===n?i:-1).filter(i=>i>=0);
+let localOK=true,db={link:'BLE',BLE:{},USB:{}};
+try{const s=JSON.parse(localStorage.getItem(storeKey));if(s&&['BLE','USB'].includes(s.link)&&s.BLE&&s.USB)db=s;localStorage.setItem(storeKey,JSON.stringify(db))}catch{localOK=false}
+const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(db))}catch{localOK=false}};
+const state=(i,l=db.link)=>db[l][i]||{};
+const status=(i,l)=>state(i,l).status||'none';
+const done=(i,l)=>['pass','manual'].includes(status(i,l));
+const score=(l=db.link)=>tasks.filter((_,i)=>done(i,l)).length;
+const count=(c,l=db.link)=>tasks.filter((_,i)=>status(i,l)===c).length;
+const firstOpen=(ids)=>ids.find(i=>status(i)==='none')??ids.find(i=>!done(i))??ids[0];
+const entryPoint=()=>firstOpen(tasks.map((_,i)=>i));
+let index=Number.isInteger(db[db.link].last)&&tasks[db[db.link].last]?db[db.link].last:entryPoint(), free=false, task,at=0,view=null,won=false,repeats=0,mistakes=0;
+let feedback='',feedbackType='',lastBad=-1,logs=[],lastCaps=false,lastNum=null,repeating=false;
+const down=new Map(),seen=new Set(),passed=new Set();
+const buttons=(id,label,cls='',ic='')=>'<button id="'+id+'" class="'+cls+'">'+(ic?icon(ic):'')+label+'</button>';
+const press=(id,fn)=>{if($(id))$(id).onclick=fn};
+function clearHeld(){down.clear();repeating=false;repeats=0;if(free)drawLog()}
+function setState(s,msg){
+ const prev=state(index);
+ db[db.link][index]={...prev,status:s,errors:mistakes,date:new Date().toISOString(),note:msg??prev.note??''};
+ save();progress();
+}
+function progress(){
+ const n=score(),pct=Math.round(100*n/tasks.length);
+ $('progress').innerHTML='<div class="stat"><div class="ring" style="--deg:'+pct+'%"><b>'+pct+'%</b></div><div><strong>Мой прогресс</strong><div class="small">'+n+' из '+tasks.length+' заданий</div></div></div>';
+ $('groups').innerHTML=sections.map((s,g)=>{
+  const ids=activeGroups(g),v=ids.filter(i=>done(i)).length,has=ids.some(i=>status(i)==='issue');
+  return '<button class="group '+(!free&&task.g===g?'active':'')+'" data-g="'+g+'">'+icon(icons[g])+esc(s)+'<span class="num '+(has?'alert':v===ids.length?'done':'')+'">'+(has?'! ':'')+v+'/'+ids.length+'</span></button>'
+ }).join('');
+ for(const b of $('transport').children)b.classList.toggle('on',b.dataset.link===db.link);
+ $('memory').textContent=localOK?'Результаты сохраняются в этом браузере.':'Хранилище недоступно. Скачай отчёт перед закрытием.';
+}
+function start(i=index,open=false){
+ const wasBelow=window.scrollY>80;
+ index=i;task=tasks[i];free=open;at=0;view=null;won=false;mistakes=0;feedback='';feedbackType='';lastBad=-1;
+ input.value='';logs=[];lastCaps=false;lastNum=null;seen.clear();clearHeld();passed.clear();
+ db[db.link].last=i;save();
+ $('guided').classList.toggle('on',!free);$('free').classList.toggle('on',free);
+ const ids=activeGroups(task.g);
+ $('crumb').innerHTML=free?'<span>Диагностика</span>':'<span>'+sections[task.g]+'</span><b>'+pad(ids.indexOf(i)+1)+' / '+pad(ids.length)+'</b>';
+ $('choose').hidden=free;
+ $('title').textContent=free?'Свободный тест':task.title;
+ $('desc').textContent=free?'Выбери слой для подсказки и нажимай клавиши в поле. Смотри, что получает браузер. Слой на схеме меняется вручную.':task.desc;
+ $('entry').hidden=!free&&task.kind==='manual';
+ $('stream').hidden=!free;
+ $('stream').innerHTML='';
+ $('manual').innerHTML='';
+ $('sample').innerHTML='';
+ $('sample').className='';
+ $('bottom').innerHTML='<span>'+icon('lock')+' '+(db.link==='BLE'?'Bluetooth':'USB')+' · Локально, без отправки данных</span>'+(free?'':buttons('notes',state(i).note?'Изменить заметку':'Заметка к заданию','','note'));
+ $('bottom').firstChild.style.cssText='display:flex;align-items:center;gap:6px';
+ press('notes',()=>note(false));
+ if(free)drawLog();
+ document.querySelector('main').classList.toggle('freeMode',free);
+ render();progress();focusInput();
+ if(wasBelow)document.querySelector('main').scrollIntoView({block:'start'});
+}
+function focusInput(){if(!modal.open&&!$('entry').hidden)input.focus({preventScroll:true})}
+const cur=()=>task.items[Math.min(at,task.items.length-1)];
+const shown=()=>view??(free?0:cur().layer);
+const holdGates=[[],[12],[39],[6],[0],[20],[18],[39,19]];
+const lhelp=['Коротко — основной знак. Внизу подписано действие при удержании.','Коснись 123 для фиксации или удерживай правую ⌫. Выход из фиксации — снова 123.','Держи правую SYM или коснись левой SYM для одного символа.','Нажми левую SYM дважды. Для серии удерживай второе нажатие.','Нажми левую FUN или удерживай правый Enter.','Удерживай левую внутреннюю клавишу NAV большим пальцем.','Удерживай левую внешнюю клавишу Tab.','Держи правую SYM, затем пробел 0,6 с. Не нажимай Boot и не удерживай Ъ — это сброс профиля.'];
+function guide(){
+ if(free||view!==null)return lhelp[shown()];
+ if(won)return task.after||'Задание пройдено. Отпусти клавиши перед следующим шагом.';
+ if(task.kind==='manual')return cur().layer===7?lhelp[7]:'Подсветка показывает клавиши для проверки.';
+ const s=cur(); if(s.note)return s.note;
+ if(s.layer===1)return 'Клавиши указаны на слое NUM. Для фиксации нажми 123 один раз.';
+ if(s.layer===4)return 'Держи FUN и нажми '+phys[s.pos]+'.';
+ if(s.layer===5)return 'Удерживай NAV. Следующая клавиша — '+label(phys[s.pos])+'.';
+ if(s.hold.length)return 'Золотым показаны клавиши сочетания.';
+ if(s.pos>=0&&codes[s.pos].length)return s.pos<21?'Левая половина · '+label(codes[s.pos]):'Правая половина · '+label(codes[s.pos]);
+ return '';
+}
+function drawBoard(){
+ const l=shown(),step=cur(),isExam=!free&&view===null;
+ const hold=isExam?(won?[]:step.hold):holdGates[l];
+ const target=isExam&&!won?(task.kind==='manual'?task.positions:[step.pos]):[];
+ const active=new Set([...down.values()].map(x=>x.pos));
+ const h=$('board');
+ if(!h.children.length||Number(h.dataset.layer)!==l){
+  h.dataset.layer=l;
+  h.innerHTML=[0,21].map((start,half)=>{
+   let keys='';
+   for(let j=0;j<21;j++){
+    const i=start+j,thumb=j>=18,c=half?5-j%6:j%6;
+    let [k,sub,t]=layers[l][i],second='';
+    if(l===0&&codes[i]&&j<18){second=phys[i];t='Коротко — '+k+' / '+second+(sub?' · удержание — '+sub:'')}
+    if(l>0&&j<18&&codes[i]&&k!=='—'&&l!==7)sub=phys[i];
+    if(k==='—')sub='';
+    if(l===7&&[0,26,38].includes(i))t='Служебная клавиша. В заданиях не используется.';
+    if(l===7&&i===38)k='Сброс';
+    const y=thumb?[6,13,26][half?20-j:j-18]:[18,12,3,0,6,12][c];
+    const tilt=thumb?(half?[-13,-6,0]:[0,6,13])[j-18]:0;
+    let style='--y:'+y+'%;--tilt:'+tilt+'deg;';
+    if(thumb)style+='grid-column:'+(half?j-17:j-14)+';grid-row:4;';
+    const flags=(thumb||[0,6,12].includes(i)?' service':'')+(sub?' has':'')+(k.length>2?' wide':'')+(k.length>5?' extra':'')+(k==='—'?' off':'')+(l===7&&[0,26,38].includes(i)?' danger':'');
+    keys+='<div id="k'+i+'" class="cap'+flags+'" data-base="cap'+flags+'" style="'+style+'" title="'+esc(t)+'" aria-label="'+esc(t)+'"><b>'+esc(k)+'</b>'+(second?'<span class="second">'+esc(second)+'</span>':'')+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>';
+   }
+   return '<div class="half" aria-label="'+(half?'Правая':'Левая')+' половина">'+keys+'</div>'
+  }).join('');
+ }
+ for(let i=0;i<42;i++){
+   const cap=$('k'+i);
+   let past=passed.has(l+':'+i)||(free&&l===0&&seen.has(i));
+   cap.className=cap.dataset.base+(past?' passed':'')+(hold.includes(i)?' hold':'')+(target.includes(i)?' target':'')+(active.has(i)?' hit':'')+(i===lastBad?' miss':'')
+ }
+ for(const b of $('layers').children){b.classList.toggle('on',+b.dataset.l===l);b.setAttribute('aria-pressed',+b.dataset.l===l)}
+ $('follow').hidden=free;
+ $('follow').disabled=view===null;
+ $('follow').textContent=view===null?'Слой задания':'К заданию ↩';
+ $('hint').textContent=guide();
+ const labs=free?['','Вход в слой','Было нажатие']:['Нажать','Слой или удержание','Зачтено'];
+ $('legend').innerHTML=labs.map((x,i)=>(free&&!i?'':'<span class="color'+i+'"><i></i>'+x+'</span>')).join('');
+}
+function drawSample(){
+ if(free||task.kind==='manual')return;
+ const n=task.items.length;
+ if(task.kind==='sheet'){
+  const c=(a,b)=>'<td class="'+(at>=b+2?'filled':at>=b&&at<b+3?'current':'')+'">'+(at>b?a.slice(0,at-b):'')+'</td>';
+  $('sample').innerHTML='<table><tr><th></th><th>A</th><th>B</th></tr><tr><th>1</th>'+c('12',0)+c('34',3)+'</tr><tr><th>2</th><td></td>'+c('56',6)+'</tr></table><div class="sheetgoal">A1 → B1 → B2<br><b>'+(won?'Готово':'Дальше — '+esc(cur().text))+'</b></div>';
+  return;
+ }
+ const dense=n>12||task.kind==='text';
+ $('sample').className=dense?'long':'';
+ $('sample').innerHTML=task.items.map((x,j)=>'<span class="token '+(j<at?'past':j===at?'current':'')+'">'+esc(x.text)+'</span>').join(n<7&&!dense?'<span class="arrow">'+icon('next')+'</span>':'');
+}
+function render(){
+ const man=!free&&task.kind==='manual';
+ drawSample();drawBoard();
+ $('manual').innerHTML=man?icon(won?'check':'eye')+'<span>'+(won?'Отмечено вручную. ':'Что подтвердить. ')+esc(task.what)+'</span>':'';
+ $('manual').className=won?'won':'';
+ $('live').innerHTML=icon(won?'check':'keyboard');
+ input.placeholder=free?'Введи текст или сочетание':won?'Готово':task.kind==='text'?'Набери строку здесь':task.kind==='repeat'?'Удерживай ⌫ на NAV':'Нажми '+cur().text;
+ $('entry').className=won?'won':feedbackType==='bad'?'error':'';
+ $('feedback').className=feedbackType;
+ $('feedback').textContent=feedback||(!free&&!won&&status(index)!=='none'?'Прошлый результат — '+captions[status(index)].toLowerCase()+(state(index).note?' · '+state(index).note:''):'');
+ signal();
+ const ft=$('footer');
+ if(free){
+   ft.innerHTML=buttons('clearLog','Очистить','','reset')+buttons('return','К заданиям','primary','next');
+   press('clearLog',()=>start(index,true));press('return',()=>start());return
+ }
+ ft.innerHTML='<div class="actions2">'+buttons('back','Назад','quiet','prev')+buttons('problem','Проблема','quiet','flag')+'</div><div class="actions2">'+(won?buttons('retry','Повторить','quiet','reset'):buttons('skip','Отложить','quiet'))+ (won?buttons('next',index===tasks.length-1||score()===tasks.length?'Итоги':'Дальше','primary','next'):man?buttons('confirm','Работает','primary','check'):task.fallback?buttons('confirm','Проверил вручную','linebtn','eye'):buttons('next','Дальше','primary','next'))+'</div>';
+ $('back').disabled=index===0;
+ press('back',()=>start(index-1));press('problem',()=>note(true));press('retry',()=>start());
+ if($('next')){$('next').disabled=!won;press('next',next)}
+ if($('skip')&&status(index)==='issue')$('skip').textContent='Далее с проблемой';
+ press('skip',()=>{if(status(index)==='none')setState('skip');next()});
+ press('confirm',()=>{if(man)finish('manual');else openDialog('Проверка вне браузера','<p>Подтверди, что все сочетания из этого задания сработали в другом приложении. В отчёте результат будет отмечен как ручной.</p><div class="options">'+buttons('yes','Подтверждаю','primary')+'</div>',()=>press('yes',()=>{modal.close();finish('manual')}))});
+}
+function next(){if(index===tasks.length-1||score()===tasks.length)summary();else start(index+1)}
+function signal(){$('signal').textContent=won?'Готово':document.activeElement===input&&document.hasFocus()?(free?'Ввод активен':at+' / '+task.items.length):'Нажми для ввода'}
+function finish(s='pass'){
+ won=true;at=task.items.length;lastBad=-1;
+ feedback=s==='manual'?'Подтверждено вручную.':'Верно! '+(task.after||'Нажми Enter, чтобы продолжить.');
+ feedbackType='good';setState(s);render();
+}
+function correct(){
+ const s=cur();passed.add(s.layer+':'+s.pos);at++;lastBad=-1;
+ feedback='';feedbackType='';view=null;
+ if(at===task.items.length){finish();return}
+ render();
+}
+function wrong(msg,pos=-1){if(feedback!==msg)mistakes++;lastBad=pos;feedbackType='bad';feedback=msg;render()}
+function drawLog(){
+ if(!free)return;
+ const keys=Array.from(down.values(),e=>e.name);
+ const info='Базовые позиции '+seen.size+' / '+codes.filter(Boolean).length;
+ $('stream').innerHTML='<div class="between"><strong>Последние нажатия</strong><span class="small">'+info+'</span></div><p class="small" style="margin:7px 0">Удерживаются — '+esc(keys.join(' + ')||'нет')+' · Caps Lock '+(lastNum===null?'—':lastCaps?'вкл':'выкл')+' · Num Lock '+(lastNum===null?'—':lastNum?'вкл':'выкл')+'</p>'+
+ (logs.length?logs.map(e=>'<div class="event"><b>'+esc(e.name)+'</b><code>'+esc(e.raw)+'</code><span>'+esc(e.code)+'</span><span class="muted">'+(e.ms==null?'нажата':e.ms<0?'фокус потерян':e.ms+' мс')+(e.rep?' · повторов '+e.rep:'')+'</span></div>').join(''):'<p class="small">Здесь появятся код, знак и время удержания. Пять переключателей слоёв проверяй в практикуме.</p>');
+}
+const isMod=e=>['Control','Shift','Alt','Meta','AltGraph','CapsLock','NumLock','ScrollLock'].includes(e.key)||/^(Control|Shift|Alt|Meta)(Left|Right)$/.test(e.code);
+const combo=e=>[e.ctrlKey?'Ctrl':'',e.shiftKey?'Shift':'',e.altKey?'Alt':'',e.metaKey?'Win':'',e.code].filter(Boolean).join('+');
+const human=c=>c.split('+').map(label).join('+');
+function posFor(e){
+ const l=shown(),c=e.code;
+ if(!free&&!won&&cur().code===combo(e))return cur().pos;
+ if(l===0)return codes.indexOf(c);
+ const chordMap={5:{'Ctrl+KeyA':6,'Ctrl+KeyZ':13,'Ctrl+KeyX':14,'Ctrl+KeyC':15,'Ctrl+KeyV':16,'Ctrl+Backspace':17,'Ctrl+KeyS':5,'Ctrl+KeyF':3,'Ctrl+ArrowLeft':34,'Ctrl+ArrowRight':37,'Shift+Tab':33,'Ctrl+PageUp':35,'Ctrl+PageDown':36},4:{'Ctrl+Digit1':18,'Ctrl+Shift+KeyL':13,'Ctrl+Space':20,'Shift+Space':19,'Ctrl+PageUp':25,'Ctrl+PageDown':26}};
+ if(chordMap[l]?.[combo(e)]!==undefined)return chordMap[l][combo(e)];
+ if(e.altKey&&/^Numpad/.test(c))return -1;
+ const out=({NumpadMultiply:'*',NumpadDivide:'/',NumpadAdd:'+',NumpadSubtract:'-',ArrowLeft:'←',ArrowDown:'↓',ArrowRight:'→',ArrowUp:'↑',PageUp:'PgUp',PageDown:'PgDn',Backspace:'⌫',Escape:'Esc',Delete:'Del',Space:'Пробел',ControlLeft:'Ctrl',ShiftLeft:'Shift',AltLeft:'Alt',MetaLeft:'Win'})[c]||e.key;
+ const pos=layers[l].findIndex(v=>v[0]===out);
+ return pos;
+}
+function eventDown(e){
+ if(modal.open||(!free&&task.kind==='manual'))return;
+ const id=e.code||e.key,mod=isMod(e);
+ if(won&&!free){
+   if(e.key==='Tab')return;
+   if(!mod)e.preventDefault();
+   if(!e.repeat&&e.code==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)next();
+   return
+ }
+ if(e.isComposing)return;
+ if(e.key==='Escape'&&(!free&&cur().code!=='Escape'||free&&!input.value)){
+    e.preventDefault();input.blur();$('restart').focus({preventScroll:true});return
+ }
+ const text=free||task.kind==='text',code=combo(e),name=mod?label(id):human(code);
+ if(!mod&&(!text||e.ctrlKey||e.metaKey||(!e.altKey&&(e.key==='Tab'||e.key==='Enter'||e.key==='Escape'||/^F\d+$/.test(e.key)))))e.preventDefault();
+ lastNum=e.getModifierState('NumLock');lastCaps=e.getModifierState('CapsLock');
+ const pos=posFor(e);
+ if(!down.has(id)){
+   const obj={name,raw:e.key===' '?'␣':e.key,code:id,pos,time:performance.now(),ms:null,rep:0};
+   down.set(id,obj);
+   if(free){logs.unshift(obj);logs=logs.slice(0,8);let base=codes.indexOf(id);if(base>=0&&shown()===0&&!e.ctrlKey&&!e.altKey&&!e.metaKey)seen.add(base);if(shown()!==0&&pos>=0&&!e.altKey)passed.add(shown()+':'+pos)}
+ }else if(e.repeat)down.get(id).rep++;
+ if(free){
+  if(e.key==='Escape')input.value='';
+  drawLog();drawBoard();return
+ }
+ drawBoard();
+ if(mod)return;
+ if(text){
+
+  if(e.ctrlKey||e.metaKey){feedback='Вводи символы с клавиатуры. Вставка отключена.';feedbackType='bad';render()}
+  return;
+ }
+ if(task.kind==='repeat'){
+   if(code!=='Backspace'){if(!e.repeat)wrong('Ожидается Backspace без Ctrl и Shift. Получено '+name+'.',pos);return}
+   if(!e.repeat){repeating=true;repeats=0}
+   if(e.repeat&&repeating)repeats++;
+   input.value='Автоповторов — '+repeats;
+   feedback=repeats>=3?'Теперь отпусти ⌫.':'Продолжай удерживать ⌫ на слое NAV.';
+   feedbackType='';render();return;
+ }
+ if(e.repeat)return;
+ input.value=name+(e.key.length===1&&e.key!==' '&&e.key.toLowerCase()!==label(id).toLowerCase()?'  ·  '+e.key:'');
+ if(code===cur().code)correct();
+ else wrong('Ожидается '+cur().text+', получено '+name+'. Попробуй ещё раз.',pos);
+}
+function eventUp(e){
+ const id=e.code||e.key,o=down.get(id);
+ if(o)o.ms=Math.max(0,Math.round(performance.now()-o.time));
+ down.delete(id);
+ if(free)drawLog();
+ if(!free&&!won&&task.kind==='repeat'&&id==='Backspace'&&repeating){
+  repeating=false;
+  if(repeats>=3)correct();else wrong('Рано отпустили ⌫. Дождись трёх повторов и отпусти.');
+ }
+ drawBoard()
+}
+function checkText(){
+ if(free){
+  if(input.value.length>150)input.value=input.value.slice(-120);
+  const s=shown(),ch=input.value.slice(-1);
+  if(ch&&s!==0){
+    const k=layers[s].findIndex(x=>x[0]===ch);
+    if(k>=0){passed.add(s+':'+k);drawBoard()}
+  }
+  return
+ }
+ if(won||task.kind!=='text')return;
+ const chars=Array.from(input.value);let n=0;
+ passed.clear();lastBad=-1;
+ while(n<task.items.length&&chars[n]===task.items[n].char){
+  const s=task.items[n];passed.add(s.layer+':'+s.pos);n++;
+ }
+ at=n;view=null;
+ if(n===chars.length&&n===task.items.length){finish();return}
+ if(n<chars.length){
+  if(n===task.items.length)at=n-1;
+  const bad=chars[n]===' '?'пробел':chars[n];
+  const reason=n===0&&task.lang?' Проверь язык Windows ('+task.lang+').':'';
+  wrong('На позиции '+(n+1)+' '+(n===task.items.length?'лишний знак':'ожидалось «'+cur().text+'»')+', получено «'+bad+'». Удали ошибку через ⌫.'+reason+(lastCaps?' Включён Caps Lock.':''));
+ }else{feedback='';feedbackType='';render()}
+}
+input.addEventListener('keydown',eventDown);
+input.addEventListener('keyup',eventUp);
+input.addEventListener('input',checkText);
+input.addEventListener('compositionend',checkText);
+input.addEventListener('beforeinput',e=>{
+ if(!free&&(won||task.kind!=='text'||['insertFromPaste','insertFromDrop','insertReplacementText','insertFromYank'].includes(e.inputType)))e.preventDefault()
+});
+for(const n of ['paste','drop','cut'])input.addEventListener(n,e=>{e.preventDefault();if(!free&&!won)wrong('Вставка и перенос отключены. Вводи с клавиатуры.')});
+input.addEventListener('focus',signal);
+function lose(){
+ for(const x of down.values())x.ms=-1;
+ clearHeld();signal();drawBoard()
+}
+input.addEventListener('blur',lose);
+window.addEventListener('blur',lose);
+window.addEventListener('focus',signal);
+function openDialog(title,body,init=()=>{}){
+ $('dialogContent').innerHTML='<div class="between"><h2>'+esc(title)+'</h2><button id="close" aria-label="Закрыть">'+icon('x')+'</button></div>'+body;
+ if(!modal.open)modal.showModal();
+ press('close',()=>modal.close());init();
+}
+modal.addEventListener('close',()=>{focusInput()});
+modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}});
+function note(issue){
+ openDialog(issue?'Что пошло не так?':'Заметка к заданию','<p>'+esc(task.title)+'</p><textarea id="memo" aria-label="Заметка" maxlength="400" rows="4" placeholder="Например, вместо запятой появляется точка">'+esc(state(index).note)+'</textarea><div class="options">'+buttons('saveNote',issue?'Отметить проблему':'Сохранить','primary')+buttons('cancel','Отмена','quiet')+'</div>',()=>{
+  $('memo').focus();
+  press('cancel',()=>modal.close());
+  press('saveNote',()=>{const txt=$('memo').value.trim();
+   if(issue){setState('issue',txt);modal.close();start(index)}
+   else{db[db.link][index]={...state(index),note:txt};save();modal.close();$('notes').innerHTML=icon('note')+(txt?'Изменить заметку':'Заметка к заданию')}
+  })
+ })
+}
+function taskList(onlyGroup=false,filter='all'){
+ let body='';
+ for(let i=0;i<sections.length;i++){
+  if(onlyGroup&&i!==task.g)continue;
+  const ids=activeGroups(i).filter(j=>filter==='all'||(filter==='issue'?status(j)==='issue':!done(j)));
+  if(!ids.length)continue;
+  body+='<h3>'+sections[i]+'</h3>';
+  for(const j of ids){const s=status(j);body+='<button class="listrow '+(!free&&j===index?'active':'')+'" data-j="'+j+'"><span class="small">'+pad(j+1)+'</span>'+esc(tasks[j].title)+'<span class="'+(done(j)?'good':s==='issue'?'bad':'muted')+'">'+captions[s]+'</span></button>'}
+ }
+ openDialog(onlyGroup?'Задания раздела':'Все задания','<div class="options">'+buttons('showAll','Все','linebtn')+buttons('leftOnly','Остались','linebtn')+buttons('issueOnly','Проблемы','linebtn')+'</div>'+(body||'<p>Здесь пока нет заданий.</p>'),()=>{
+  modal.scrollTop=0;
+  press('showAll',()=>taskList());press('leftOnly',()=>taskList(false,'left'));press('issueOnly',()=>taskList(false,'issue'));
+  for(const b of modal.querySelectorAll('[data-j]'))b.onclick=()=>{modal.close();start(+b.dataset.j)}
+ })
+}
+function download(){
+ const r=['Mom42 · Проверка Ergonaut One · раскладка v2',new Date().toLocaleString('ru-RU'),'Режим подключения выбран вручную. Клавиатура не идентифицируется браузером.','Автотест проверяет результат ввода. Способ нажатия и физический слой браузер не определяет.'];
+ for(const l of ['BLE','USB']){
+  r.push('',l==='BLE'?'Bluetooth':'USB','Пройдено '+score(l)+' из '+tasks.length+' · автоматически '+count('pass',l)+' · вручную '+count('manual',l)+' · проблем '+count('issue',l));
+  let last=-1;tasks.forEach((t,i)=>{
+   if(last!==t.g){r.push('',sections[t.g]);last=t.g}
+   const rec=state(i,l);
+   r.push(pad(i+1)+'  ['+captions[status(i,l)]+'] '+t.title+(rec.errors!=null?'  · несовпадений в попытке '+rec.errors:'')+(rec.note?'\r\n    '+rec.note:''))
+  })
+ }
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+r.join('\r\n')],{type:'text/plain;charset=utf-8'}));
+ a.download='Mom42-test-'+new Date().toISOString().slice(0,10)+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+function summary(){
+ const l=db.link==='BLE'?'Bluetooth':'USB';
+ openDialog('Итоги проверки · '+l,'<p><strong>'+score()+' из '+tasks.length+' выполнено</strong> · автоматически '+count('pass')+' · вручную '+count('manual')+'</p><p>Проблемы — '+count('issue')+' · отложено — '+count('skip')+' · не пройдено — '+count('none')+'</p>'+sections.map((s,g)=>'<button data-group="'+g+'" class="listrow">'+icon(icons[g])+s+'<span>'+activeGroups(g).filter(i=>done(i)).length+' / '+activeGroups(g).length+'</span></button>').join('')+'<p class="small">Результаты для USB и Bluetooth попадут в один текстовый файл. В нём будут твои заметки, без журнала клавиш и набранного текста.</p><div class="options">'+buttons('download','Скачать .txt','primary','download')+buttons('review','Разобрать ошибки','linebtn')+buttons('resetAll','Сбросить '+l,'quiet')+'</div>',()=>{
+  press('download',download);press('review',()=>taskList(false,'issue'));
+  for(const b of modal.querySelectorAll('[data-group]'))b.onclick=()=>{modal.close();start(firstOpen(activeGroups(+b.dataset.group)))};
+  press('resetAll',()=>openDialog('Начать заново?','<p>Удалить результаты и заметки для '+l+' в этом браузере? Сопряжения и настройки клавиатуры сохранятся.</p><div class="options">'+buttons('deleteProgress','Удалить результаты','issue')+buttons('cancel','Отмена','linebtn')+'</div>',()=>{
+   press('cancel',summary);press('deleteProgress',()=>{db[db.link]={};save();modal.close();start(0)})
+  }))
+ })
+}
+function help(){
+ openDialog('Как проверять Mom42','<p>Это тренажёр для Ergonaut One с прошивкой Mom42. Он работает без сети. Выбери Bluetooth или USB для раздельного учёта. Это не переключает клавиатуру.</p><h3>Начало работы</h3><ol><li>Выключи закреплённый NUM клавишей 123, если светится бирюзовый индикатор. Отключи Caps Lock.</li><li>Нажми на поле ввода. Фиолетовым показана следующая клавиша, золотым — слой или модификаторы. На базе крупный знак русский, рядом английский. Маленькая надпись внизу — удержание.</li><li>Выполни шаги по порядку. Ошибку в строке исправь коротким ⌫. В задании на коды просто повтори ожидаемую клавишу. Стрелка ↻ начинает попытку заново.</li><li>После успеха нажми Enter или «Дальше». Чтобы выйти из поля, нажми Esc. В свободном тесте первое нажатие Esc очищает строку, второе выводит из поля. При неполадке отметь «Проблема», добавь заметку и выбери следующее задание. Повторная успешная попытка заменяет результат.</li></ol><h3>Что видит браузер</h3><p>Страница проверяет только ввод в своём поле. Определить модель клавиатуры, активный слой или источник USB/Bluetooth она не может. Одинаковый результат с другой клавиатуры тоже будет принят. Задания на текст сравнивают символы, остальные — коды и сочетания.</p><p>Часть символов вводится через Alt-коды Windows. Проверь Num Lock и оба языка. Системные команды могут перехватываться Windows или браузером. Не проверяй F-клавиши при наличии несохранённых данных. Если поле не получает событие, используй ручную отметку или «Проблема».</p><h3>Конфиденциальность</h3><p>Не вводи реальные рабочие данные. В браузере остаются только отметки, выбранный раздел, число ошибок и заметки. Для сохранения копии скачай отчёт. При переносе HTML в другую папку браузер может открыть новую историю.</p>'+buttons('understood','Понятно','primary'),()=>press('understood',()=>modal.close()))
+}
+$('report').innerHTML=icon('download')+'Отчёт';$('help').innerHTML=icon('help');
+$('choose').innerHTML=icon('list')+'Выбрать задание';$('restart').innerHTML=icon('reset');
+$('allTasks').innerHTML=icon('list')+'Все задания';
+$('layers').innerHTML=names.map((n,l)=>'<button data-l="'+l+'" title="'+esc(lhelp[l])+'">'+n+'</button>').join('');
+$('layers').onclick=e=>{const b=e.target.closest('button');if(b){view=+b.dataset.l;lastBad=-1;drawBoard();focusInput()}};
+$('groups').onclick=e=>{const b=e.target.closest('button');if(b)start(firstOpen(activeGroups(+b.dataset.g)))};
+$('transport').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(db.link===b.dataset.link){focusInput();return}
+ db.link=b.dataset.link;start(tasks[db[db.link].last]?db[db.link].last:entryPoint(),free)
+};
+press('follow',()=>{view=null;drawBoard();focusInput()});press('guided',()=>start());press('free',()=>start(index,true));press('help',help);press('report',summary);
+press('restart',()=>start(index,free));press('choose',()=>taskList(true));press('allTasks',()=>taskList());
+$('entry').onclick=focusInput;
+start();
+
+
+</script>
+</body></html>

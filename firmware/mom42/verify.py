@@ -58,8 +58,23 @@ def check(directory, side):
     assert num[37] == kp(39) and base[24] == num[24] == ('mom',8)
     assert base[40] == ('thumb',1,0x7002a) and nav[40] == kp(42)
     assert nav[29] == ('kp',0x107002a)
-    assert nav[1:3] == [('mom',17),('mom',16)]
-    assert nav[6] == kp(28) and nav[17] == ('kp', 0x307002b)
+    assert nav[2] == ('mom',16)
+    assert num[11] == ('zeros2',) and num[39] == ('zeros3',)
+    for n in (2,3):
+        block = dt.split(f'zeros{n}: zeros{n} {{')[1].split('};')[0]
+        assert block.split('bindings = <')[1].split('>')[0].split() == ['&kp','0x70027'] * n
+    assert med[10] == ('lock_pc',0x807000f,0)
+    lock = dt.split('lock_pc: lock_pc {')[1].split('};')[0]
+    assert 'tapping-term-ms = < 0x258 >' in lock and '< &kp >, < &none >' in lock
+    assert 'flavor = "tap-preferred"' in lock
+    for layer, expected in [
+        (nav,{1:0x107001c,17:0x107000b,6:0x107004a,11:0x107004d,32:0x107004b,33:0x107004e}),
+        (med,{1:0x1070017,2:0x3070017,3:0x8070008,4:0x8070007}),
+        (fun,{6:0x1070033,7:0x3070033,8:0x407002e,9:0x5070019,10:0x1070013,
+              18:0x4070051,23:0x4070028,30:0x1070007,31:0x1070015,32:0x1070028})]:
+        for pos,code in expected.items():
+            assert layer[pos] == ('kp',code), (pos,layer[pos])
+    assert fun[11] == ('none',)
     assert ('kp', 0x807002c) not in nav
     assert sym[37] == ('service',7,0x7002c)
     assert sym[15:17] == [('mom',44),('mom',46)]

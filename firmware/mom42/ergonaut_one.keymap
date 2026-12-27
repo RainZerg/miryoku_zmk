@@ -4,7 +4,30 @@
 #include "actions.h"
 
 / {
+    macros {
+        zeros2: zeros2 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            tap-ms = <30>;
+            wait-ms = <30>;
+            bindings = <&kp N0 &kp N0>;
+        };
+        zeros3: zeros3 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            tap-ms = <30>;
+            wait-ms = <30>;
+            bindings = <&kp N0 &kp N0 &kp N0>;
+        };
+    };
     behaviors {
+        lock_pc: lock_pc {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            bindings = <&kp>, <&none>;
+            flavor = "tap-preferred";
+            tapping-term-ms = <600>;
+        };
         mom: mom {
             compatible = "family,mom42";
             #binding-cells = <1>;
@@ -59,10 +82,10 @@
         };
         numbers_layer {
             bindings = <
-                &mom M_PREFIX_FUN &kp BSPC &kp N7 &kp N8 &kp N9 &kp KP_DIVIDE    &kp EQUAL &kp LPAR &kp RPAR &kp PERCENT &mom 58 &kp BSPC
+                &mom M_PREFIX_FUN &kp BSPC &kp N7 &kp N8 &kp N9 &kp KP_DIVIDE    &kp EQUAL &kp LPAR &kp RPAR &kp PERCENT &mom 58 &zeros2
                 &kp KP_MINUS &mom 44 &kp N4 &kp N5 &kp N6 &kp KP_PLUS            &kp ESC &kp LSHFT &kp LCTRL &kp LALT &kp LGUI &kp DEL
                 &mom M_LOCK &mom 46 &kp N1 &kp N2 &kp N3 &kp KP_MULTIPLY         &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp LC(PG_UP) &kp LC(PG_DN)
-                &kp TAB &kp N0 &kp RET                                           &none &kp BSPC &kp RET
+                &kp TAB &kp N0 &kp RET                                           &zeros3 &kp BSPC &kp RET
             >;
         };
         symbols_layer {
@@ -83,23 +106,23 @@
         };
         functions_layer {
             bindings = <
-                &none &kp ESC &kp F7 &kp F8 &kp F9 &kp F10     &kp LC(N1) &kp LC(LS(L)) &kp LS(SPACE) &kp LC(SPACE) &kp LC(PG_UP) &kp LC(PG_DN)
-                &kp DEL &kp EQUAL &kp F4 &kp F5 &kp F6 &kp F11           &none &kp LSHFT &kp LCTRL &kp LALT &kp LGUI &none
-                &kp BSPC &kp LC(LS(L)) &kp F1 &kp F2 &kp F3 &kp F12      &none &none &none &none &none &none
+                &none &kp ESC &kp F7 &kp F8 &kp F9 &kp F10     &kp LC(SEMI) &kp LC(LS(SEMI)) &kp LA(EQUAL) &kp LC(LA(V)) &kp LC(P) &none
+                &kp DEL &kp EQUAL &kp F4 &kp F5 &kp F6 &kp F11           &kp LA(DOWN) &kp LSHFT &kp LCTRL &kp LALT &kp LGUI &kp LA(RET)
+                &kp BSPC &kp LC(LS(L)) &kp F1 &kp F2 &kp F3 &kp F12      &kp LC(D) &kp LC(R) &kp LC(RET) &none &none &none
                 &kp LC(N1) &kp LS(SPACE) &kp LC(SPACE)                   &none &kp BSPC &none
             >;
         };
         navigation_layer {
             bindings = <
-                &kp ESC &mom M_TABS &mom M_WINDOWS &kp LC(F) &kp F2 &kp LC(S)  &kp Y &kp HOME &kp PG_DN &kp PG_UP &kp END &kp DEL
-                &kp LC(A) &mom M_WIN &mom M_ALT &mom M_CTRL &mom M_SHIFT &kp LC(LS(TAB))   &kp RET &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp BSPC
+                &kp ESC &kp LC(Y) &mom M_WINDOWS &kp LC(F) &kp F2 &kp LC(S)  &kp LC(HOME) &kp HOME &kp PG_DN &kp PG_UP &kp END &kp LC(END)
+                &kp LC(A) &mom M_WIN &mom M_ALT &mom M_CTRL &mom M_SHIFT &kp LC(H)   &kp RET &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp BSPC
                 &kp DEL &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp LC(BSPC)  &kp LS(TAB) &kp LC(LEFT) &kp LC(PG_UP) &kp LC(PG_DN) &kp LC(RIGHT) &kp TAB
                 &kp TAB &kp SPACE &none                                      &kp DEL &kp BSPC &kp RET
             >;
         };
         media_layer {
             bindings = <
-                &none &none &none &none &none &none                       &kp C_AL_CALC &none &none &none &none &none
+                &none &kp LC(T) &kp LC(LS(T)) &kp LG(E) &kp LG(D) &none     &kp C_AL_CALC &none &none &none &lock_pc LG(L) 0 &none
                 &none &kp LGUI &kp LALT &kp LCTRL &kp LSHFT &none        &kp C_VOL_DN &kp C_PREV &kp C_PP &kp C_NEXT &kp C_VOL_UP &kp C_MUTE
                 &none &none &none &none &none &none                       &kp LG(LS(S)) &none &none &none &none &none
                 &none &kp SPACE &none                                     &none &none &none

@@ -82,6 +82,7 @@ jobs:
           done
           cd "$w"
           cp "$c/README.md" README.md
+          cp "$c/Mom42-Test.html" Mom42-Test.html
           echo "$GITHUB_SHA" > REVISION.txt
           sha256sum Mom42-*.uf2 reset/settings_reset.uf2 > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
@@ -89,6 +90,7 @@ jobs:
           name: Mom42
           path: |
             Mom42-*.uf2
+            Mom42-Test.html
             reset/settings_reset.uf2
             README.md
             REVISION.txt

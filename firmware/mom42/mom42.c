@@ -83,7 +83,7 @@ static void cancel_armed(void) {
 void mom_press(uint8_t layer, uint32_t position) {
     if (prefix) prefix_used = true;
     cancel_armed();
-    if (layer == M_NAV && position != 1 && position != 2 && position != 16) stop_swap();
+    if (layer == M_NAV && position != 2 && position != 16) stop_swap();
 }
 
 static void left_prefix(uint8_t layer, bool down, int64_t time) {
@@ -109,8 +109,8 @@ static int dispatch(uint32_t action, struct zmk_behavior_binding_event ev, bool 
         }
     } else if (action >= M_WIN && action <= M_SHIFT) {
         sticky(action - M_WIN, down);
-    } else if (action == M_TABS || action == M_WINDOWS) {
-        uint32_t mod = action == M_TABS ? LCTRL : LALT;
+    } else if (action == M_WINDOWS) {
+        uint32_t mod = LALT;
         if (down && swap_mod != mod) {
             stop_swap();
             swap_mod = mod;
