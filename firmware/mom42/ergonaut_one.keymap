@@ -91,8 +91,8 @@
         };
         navigation_layer {
             bindings = <
-                &kp ESC &mom M_TABS &mom M_WINDOWS &kp LC(F) &kp F2 &kp LC(S)  &kp LG(SPACE) &kp HOME &kp PG_DN &kp PG_UP &kp END &kp DEL
-                &kp LC(A) &mom M_WIN &mom M_ALT &mom M_CTRL &mom M_SHIFT &kp LG(SPACE)     &kp RET &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp BSPC
+                &kp ESC &mom M_TABS &mom M_WINDOWS &kp LC(F) &kp F2 &kp LC(S)  &kp Y &kp HOME &kp PG_DN &kp PG_UP &kp END &kp DEL
+                &kp LC(A) &mom M_WIN &mom M_ALT &mom M_CTRL &mom M_SHIFT &kp LC(LS(TAB))   &kp RET &kp LEFT &kp DOWN &kp UP &kp RIGHT &kp BSPC
                 &kp DEL &kp LC(Z) &kp LC(X) &kp LC(C) &kp LC(V) &kp LC(BSPC)  &kp LS(TAB) &kp LC(LEFT) &kp LC(PG_UP) &kp LC(PG_DN) &kp LC(RIGHT) &kp TAB
                 &kp TAB &kp SPACE &none                                      &kp DEL &kp BSPC &kp RET
             >;

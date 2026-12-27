@@ -85,6 +85,8 @@ int main(void){
     assert(keys[LCTRL]);act(M_CTRL,0,70);clean();
     act(M_NAV,1,0);tap(M_WINDOWS);tap(M_WINDOWS);assert(keys[LALT]==1);
     tap(M_TABS);assert(!keys[LALT]&&keys[LCTRL]);act(M_NAV,0,300);clean();
+    act(M_NAV,1,0);tap(M_TABS);assert(keys[LCTRL]);mom_press(M_NAV,17);
+    assert(!keys[LCTRL]&&!swap_mod);act(M_NAV,0,300);clean();
     act(M_SYM,1,0);act(M_SYS,1,700);assert(layers==132);
     for(int i=0;i<5;i++){tap(M_PROFILE+i);assert(profile==i&&lights==i+1&&output==2);}
     tap(M_CLEAR);assert(!clears);act(M_CLEAR,1,1000);act(M_CLEAR,0,3100);assert(clears==1);

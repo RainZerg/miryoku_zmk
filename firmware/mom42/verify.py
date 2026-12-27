@@ -59,6 +59,8 @@ def check(directory, side):
     assert base[40] == ('thumb',1,0x7002a) and nav[40] == kp(42)
     assert nav[29] == ('kp',0x107002a)
     assert nav[1:3] == [('mom',17),('mom',16)]
+    assert nav[6] == kp(28) and nav[17] == ('kp', 0x307002b)
+    assert ('kp', 0x807002c) not in nav
     assert sym[37] == ('service',7,0x7002c)
     assert sym[15:17] == [('mom',44),('mom',46)]
     assert syskeys[0] == syskeys[11] == ('bootloader',)
