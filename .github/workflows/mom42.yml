@@ -1,0 +1,78 @@
+name: Mom42
+on:
+  workflow_dispatch:
+  push:
+    branches: ['family/mom42', 'master']
+    paths: ['firmware/mom42/**', 'firmware/fragments/**', '.github/workflows/mom42.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 firmware/mom42/test.py
+  build:
+    needs: test
+    timeout-minutes: 35
+    runs-on: ubuntu-latest
+    container: zmkfirmware/zmk-build-arm:stable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: fork
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: zmkfirmware/zmk
+          ref: 4de313367288aad5aeaa1243890e40dc813f7008
+          path: zmk
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ergonautkb/ergonautkb-zmk-module
+          ref: 0baf6fb036595f4c16bde895b8804123e6b4cf0d
+          path: ergonaut
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: caksoylar/zmk-rgbled-widget
+          ref: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
+          path: rgbled
+          persist-credentials: false
+      - name: Build both halves
+        shell: bash
+        run: |
+          set -euo pipefail
+          w="$GITHUB_WORKSPACE"
+          cd "$w/zmk"
+          west init -l app
+          west update --fetch-opt=--filter=tree:0
+          west zephyr-export
+          cd app
+          f="$w/fork/firmware/fragments"
+          c="$w/fork/firmware/mom42"
+          python3 "$c/prepare.py" "$w/zmk/app" "$w/rgbled"
+          for side in left right; do
+            conf="$f/battery-center.conf"
+            if [[ $side == left ]]; then conf+=";$c/central.conf"; fi
+            west build -p -d "build-$side" -b xiao_ble//zmk -- \
+              -DSHIELD="ergonaut_one_$side rgbled_adapter" \
+              -DZMK_CONFIG="$c" -DZMK_EXTRA_MODULES="$w/ergonaut;$w/rgbled" \
+              -DEXTRA_DTC_OVERLAY_FILE="$f/ldo.overlay;$f/flash-winbond.overlay;$f/vbat-hog.overlay;$f/battery-cal.overlay;$f/rgbled-uicpal.overlay" \
+              -DEXTRA_CONF_FILE="$conf"
+            d="build-$side/zephyr"
+            python3 "$c/verify.py" "$d" "$side"
+            cp "$d/zmk.uf2" "$w/Mom42-$side.uf2"
+          done
+          cd "$w"
+          sha256sum Mom42-*.uf2 > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mom42
+          path: |
+            Mom42-*.uf2
+            SHA256SUMS.txt
+          if-no-files-found: error
