@@ -10,16 +10,29 @@ import sys
 def check(directory, side):
     dt = (directory / 'zephyr.dts').read_text(encoding='utf8')
     config = set((directory / '.config').read_text(encoding='utf8').splitlines())
+    assert side in ('left', 'right', 'reset')
+    assert 'CONFIG_SETTINGS_NVS=y' in config
+    assert ('CONFIG_ZMK_SETTINGS_RESET_ON_START=y' in config) == (side == 'reset')
+    assert ('CONFIG_SHIELD_SETTINGS_RESET=y' in config) == (side == 'reset')
+    for fragment in ('regulator-initial-mode = < 0x0 >', 'jedec-id = [ ef 40 15 ]',
+                     'storage_partition: partition@ec000', 'reg = < 0xec000 0x8000 >',
+                     'vbat-enable {','output-ohms = < 0x3eddc >', 'full-ohms = < 0x170a70 >'):
+        assert fragment in dt.lower(), fragment
+    check_uf2(directory, side)
+    if side == 'reset':
+        assert 'CONFIG_ZMK_BLE=y' not in config and 'CONFIG_BT=y' not in config
+        assert 'settings_reset_kscan' in dt
+        return
     for flag in ('ZMK_SPLIT_BLE', 'ZMK_BATTERY_REPORTING', 'RGBLED_WIDGET',
                  'ZMK_BOOTMODE_MAGIC_VALUE_BOOTLOADER_TYPE_ADAFRUIT_NRF52'):
         assert f'CONFIG_{flag}=y' in config, flag
-    for fragment in ('regulator-initial-mode = < 0x0 >', 'jedec-id = [ ef 40 15 ]',
-                     'led-red = &led1', 'led-green = &led2', 'led-blue = &led0',
-                     'vbat-enable {','output-ohms = < 0x3eddc >', 'full-ohms = < 0x170a70 >'):
+    for fragment in ('led-red = &led1', 'led-green = &led2', 'led-blue = &led0'):
         assert fragment in dt.lower(), fragment
     assert ('CONFIG_ZMK_SPLIT_ROLE_CENTRAL=y' in config) == (side == 'left')
     if side == 'left':
         assert {'CONFIG_ZMK_HID_INDICATORS=y', 'CONFIG_BT_MAX_PAIRED=6',
+                'CONFIG_ZMK_KEYBOARD_NAME="Ergonaut One"',
+                'CONFIG_BT_DEVICE_NAME="Ergonaut One"',
                 'CONFIG_ZMK_SPLIT_BLE_CENTRAL_BATTERY_LEVEL_PROXY=y',
                 'CONFIG_RGBLED_WIDGET_LAYER_1_COLOR=6',
                 'CONFIG_RGBLED_WIDGET_LAYER_7_COLOR=5'} <= config
@@ -60,16 +73,25 @@ def check(directory, side):
             elif k[0]=='mom' and k[1]>=33:
                 signs.add(chr(k[1]))
     assert signs == set(string.punctuation)
+
+
+def check_uf2(directory, side):
     uf2 = (directory/'zmk.uf2').read_bytes()
-    assert len(uf2)>100000 and len(uf2)%512 == 0
+    assert len(uf2)>(50000 if side == 'reset' else 100000) and len(uf2)%512 == 0
+    payload = bytearray()
     addr = 0x27000
     for i in range(0,len(uf2),512):
         a,b,flags,start,size,index,count,chip = struct.unpack_from('<8I',uf2,i)
         assert (a,b,chip)==(0x0a324655,0x9e5d5157,0xada52840) and flags&0x2000
         assert (start,index,count)==(addr,i//512,len(uf2)//512)
         assert 0<size<=476 and struct.unpack_from('<I',uf2,i+508)[0]==0xab16f30
+        payload.extend(uf2[i+32:i+32+size])
         addr+=size
     assert addr <= 0xec000
+    if side == 'left':
+        assert b'Ergonaut One\0' in payload
+    binary = (directory/'zmk.bin').read_bytes()
+    assert payload.startswith(binary) and 0 <= len(payload) - len(binary) < 256
     print(side, len(uf2), 'bytes, SHA-256', hashlib.sha256(uf2).hexdigest())
 
 if __name__=='__main__':

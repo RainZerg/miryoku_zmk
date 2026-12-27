@@ -42,7 +42,7 @@ jobs:
           ref: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
           path: rgbled
           persist-credentials: false
-      - name: Build both halves
+      - name: Build stock settings reset, then both halves
         shell: bash
         run: |
           set -euo pipefail
@@ -54,6 +54,12 @@ jobs:
           cd app
           f="$w/fork/firmware/fragments"
           c="$w/fork/firmware/mom42"
+          hw="$f/ldo.overlay;$f/flash-winbond.overlay;$f/vbat-hog.overlay;$f/battery-cal.overlay"
+          west build -p -d build-reset -b xiao_ble//zmk -- \
+            -DSHIELD=settings_reset -DEXTRA_DTC_OVERLAY_FILE="$hw"
+          python3 "$c/verify.py" build-reset/zephyr reset
+          mkdir -p "$w/reset"
+          cp build-reset/zephyr/zmk.uf2 "$w/reset/settings_reset.uf2"
           python3 "$c/prepare.py" "$w/zmk/app" "$w/rgbled"
           for side in left right; do
             conf="$f/battery-center.conf"
@@ -61,7 +67,7 @@ jobs:
             west build -p -d "build-$side" -b xiao_ble//zmk -- \
               -DSHIELD="ergonaut_one_$side rgbled_adapter" \
               -DZMK_CONFIG="$c" -DZMK_EXTRA_MODULES="$w/ergonaut;$w/rgbled" \
-              -DEXTRA_DTC_OVERLAY_FILE="$f/ldo.overlay;$f/flash-winbond.overlay;$f/vbat-hog.overlay;$f/battery-cal.overlay;$f/rgbled-uicpal.overlay" \
+              -DEXTRA_DTC_OVERLAY_FILE="$hw;$f/rgbled-uicpal.overlay" \
               -DEXTRA_CONF_FILE="$conf"
             d="build-$side/zephyr"
             python3 "$c/verify.py" "$d" "$side"
@@ -70,12 +76,13 @@ jobs:
           cd "$w"
           cp "$c/README.md" README.md
           echo "$GITHUB_SHA" > REVISION.txt
-          sha256sum Mom42-*.uf2 > SHA256SUMS.txt
+          sha256sum Mom42-*.uf2 reset/settings_reset.uf2 > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Mom42
           path: |
             Mom42-*.uf2
+            reset/settings_reset.uf2
             README.md
             REVISION.txt
             SHA256SUMS.txt
