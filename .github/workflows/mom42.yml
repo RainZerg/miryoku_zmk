@@ -68,11 +68,15 @@ jobs:
             cp "$d/zmk.uf2" "$w/Mom42-$side.uf2"
           done
           cd "$w"
+          cp "$c/README.md" README.md
+          echo "$GITHUB_SHA" > REVISION.txt
           sha256sum Mom42-*.uf2 > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
           name: Mom42
           path: |
             Mom42-*.uf2
+            README.md
+            REVISION.txt
             SHA256SUMS.txt
           if-no-files-found: error

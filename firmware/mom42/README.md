@@ -6,10 +6,11 @@
 
 ## Сборка
 
-Workflow [Mom42](../../.github/workflows/mom42.yml) запускается при push изменений
+Workflow [Mom42](https://github.com/RainZerg/miryoku_zmk/blob/family/mom42/.github/workflows/mom42.yml) настроен на push изменений
 этой конфигурации в family/mom42 или master. Ручной запуск доступен после появления
 workflow в основной ветке. В артефакте Mom42 лежат Mom42-left.uf2, Mom42-right.uf2
-и SHA256SUMS.txt. Существующий Ergonaut firmware также реагирует на push в ветку
+и SHA256SUMS.txt, эта инструкция и номер коммита в REVISION.txt.
+Существующий Ergonaut firmware также реагирует на push в ветку
 и продолжает собирать свою раскладку. Mom42 не публикует релиз latest.
 
 Workflow фиксирует версии ZMK, модуля Ergonaut и RGB-виджета.
