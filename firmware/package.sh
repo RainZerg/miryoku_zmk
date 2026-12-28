@@ -72,6 +72,8 @@ describe() {
   echo "| Ergonaut One | \`ergonaut_one-left-$main_variant.uf2\` | \`ergonaut_one-right-$main_variant.uf2\` |"
   echo "| Ergonaut One S | \`ergonaut_one_s-left-$main_variant.uf2\` | \`ergonaut_one_s-right-$main_variant.uf2\` |"
   echo
+  echo "На **One S** при включении активна QWERTY. Удерживайте пробел (Nav) и дважды нажмите третью слева клавишу верхнего ряда для Colemak DH или четвёртую для QWERTY. Язык ОС переключается отдельно."
+  echo
   echo "\`settings_reset-$main_variant.uf2\` - сброс сопряжений. Если половинки не видят друг друга или вы переключаетесь между One и One S: прошить его в **обе** половины, потом основную прошивку, потом заново подключить клавиатуру к ПК."
   echo
   echo "Как прошить: подключить половину по USB, дважды быстро нажать reset - появится диск, скопировать на него .uf2."
